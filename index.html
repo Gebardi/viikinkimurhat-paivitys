@@ -78,7 +78,9 @@ dialog::backdrop{background:#06100fd9}dialog>div{display:grid;gap:12px}
 .tulos{display:grid;justify-items:center;text-align:center;gap:8px}.tulos>img{width:min(46vw,24dvh,190px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--c);box-shadow:0 0 30px -4px var(--c);animation:hk .6s cubic-bezier(.2,1.4,.4,1) both}
 .td{display:inline-flex;gap:4px}.td svg{width:1.5em;height:1.5em;fill:#0d0906;stroke:#8a6a45;stroke-width:1.5}.td .on{fill:var(--sun);stroke:#5b3a08}.tulos .td{font-size:28px}.tulos .td .on{animation:hk .5s .5s cubic-bezier(.2,1.9,.4,1) both}.tulos .td .on+.on{animation-delay:.8s}.tulos .td .on+.on+.on{animation-delay:1.1s}
 label{display:grid;gap:2px;font-weight:700}input[type=range]{width:100%;height:36px;accent-color:var(--red)}
-a{color:var(--sun)}.pieni{font-size:16px}
+a{color:var(--sun)}.pieni{font-size:16px}.merkit{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}.merkit img{height:48px;display:block}
+.kauppa{grid-column:1/-1;text-align:center;margin:16px 0 10px;padding:16px 14px;background:#120b06e6;border:2px solid #f0c94e;border-radius:10px}.kauppa h2{font-size:27px;line-height:1.15}.kauppa .kannet{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px auto;max-width:420px}.kauppa .kannet img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}.kauppa .b{margin:10px auto 0;max-width:320px}
+.vert{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}.vert td,.vert th{padding:4px 6px;text-align:left;border-bottom:1px solid #8a6a4566}#koodi{overflow-wrap:anywhere;font-size:16px}
 
 /* Alkunäyttö */
 #alku{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a1214 url(tarina2.jpg) 50% 30%/cover}
@@ -1693,6 +1695,17 @@ const $=i=>document.getElementById(i);
 const lue=(k,o)=>{try{return{...o,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return o}},kirjoita=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* td: {tapaus: tähdet}, p: {tapaus: kesken oleva peli} */
 let M=lue('vm-tila',{td:{},p:{},pv:{}}),VP=lue('vm-pelaaja',{}),cfg=lue('vm-aani',{m:.5,f:.7});
+/* ---------- Demo vai koko peli ---------- */
+/* Sovellus on aina koko peli, selain demo: luku 1 ja päivän murha. Osoitteen ?tila=koko tai ?tila=demo jää laitteen muistiin (vm-versio).
+ Joka on ennen demoa ehtinyt selaimessa luvusta 1 eteenpäin, saa pitää koko pelin. Mainokset ja ostot saa näyttää vain, kun APPI on tosi. */
+const APPI=!!window.Capacitor?.isNativePlatform?.(),
+ KOKO=(()=>{if(APPI)return true;const q=/[?&#]tila=(koko|demo)(?![a-z])/.exec(location.search+location.hash)?.[1],
+  v=q||lue('vm-versio',{}).tila||(T.slice(LUVUT[1].a).some(x=>M.td[x.id]||M.p[x.id]?.s>0)?'koko':'demo');kirjoita('vm-versio',{tila:v});
+  /* pois osoiteriviltä, jotta tavallinen jakaminen ei jaa koko peliä */if(q)try{history.replaceState(null,'',location.pathname)}catch{}return v==='koko'})();
+addEventListener('hashchange',()=>/tila=/.test(location.hash)&&location.reload());
+/* Kaupat: kun peli on julkaistu, lisää linkit ja viralliset merkit (kuva). Tyhjänä näkyy "Tulossa pian". */
+const KAUPAT=[/* {linkki:'https://…',kuva:'merkki_play.webp',nimi:'Google Play'} */],
+ kauppaH=()=>`<h2>Koko peli Google Playssa ja App Storessa</h2><p>Kylä jatkuu: ${LUVUT.length-1} uutta lukua ja ${T.length-LUVUT[1].a} murhaa lisää.</p><div class="merkit">${KAUPAT.map(k=>`<a href="${k.linkki}" target="_blank" rel="noopener"><img src="${k.kuva}" alt="${k.nimi}"></a>`).join('')||'<p class="pieni">Tulossa pian. Pelisi säilyy, ja voit siirtää sen sovellukseen.</p>'}</div>`;
 /* hahmon alkukirjain näkyy kuvan paikalla, kunnes kuva on tullut */
 const kirjain=(n,c)=>`style="background:#2b1a10 url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><text x='5' y='7.4' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='7' fill='${c}'>${n[0]}</text></svg>`).replace(/'/g,'%27')}&quot;) 50%/cover"`;
 const talleta=()=>{if(t)M.p[t.id]=G;kirjoita('vm-tila',M)};
@@ -1743,7 +1756,6 @@ const LA=(()=>{const S={},J=[],K=[],NAPIT=['u_oranssi.webp','u_lankku.webp','u_l
 /* ---------- Äänet ---------- */
 /* iPhone sallii äänen vasta napautuksesta. Siksi kaikki soi samasta AudioContextista, joka avataan ensimmäisellä
  napautuksella (ei <audio>-elementtejä), ja tiedostot haetaan valmiiksi jo sivun auetessa. */
-const APPI=!!window.Capacitor?.isNativePlatform?.();
 const AANI=(()=>{let ac,mg,fx,bank,fb,soiko=false,halu='kyla',nyt=null,tk='ulko',tn=null,po=0;const haku={},hae=f=>haku[f]??=fetch(f).then(r=>{/* iPhone-sovelluksessa äänitiedoston tila on 0 */if(!r.ok&&!(APPI&&!r.status))throw f;return r.arrayBuffer()}).catch(()=>{delete haku[f]});
  LA.alku();hae('suorni.mp3').then(()=>LA.ydin).then(()=>{hae('iskut.mp3');hae('m_kyla.mp3');hae('t_ulko.mp3')});
  const PK={napsu:[0.1,0.32],naula:[0.57,0.74],hiili:[1.46,0.2],kivi:[1.81,0.45],ovi:[2.41,2.3],syy:[4.86,1.9],jysa:[6.91,4.4],oivallus:[11.46,4.1],voitto:[15.71,6.6],tappio:[22.46,5.5],pollo:[28.11,4.4]};
@@ -1926,13 +1938,13 @@ const valikko=()=>ask(`<h2>Valikko</h2><button class="b go" data-a="tutki">Takai
 /* Ylärivin napit esitellään kerran (M.nn), kun harjoituksen jälkeinen ensimmäinen tapaus alkaa. Löytyy myös valikosta */
 const napit=()=>{M.nn=1;ask(`<h2>Apu on ylärivissä</h2><div class="saa napit">${[['nv','Kysy Ahdolta','Jos jäät jumiin, Ahto kertoo, kuka selviää seuraavaksi. Neuvot vievät tähtiä.'],['ku','Edellinen','Peruu viimeisen siirron. Voit painaa monta kertaa.'],['al','Aloita alusta','Tyhjentää kartan, ja tapaus alkaa uudestaan. Peli varmistaa ensin.']].map(([i,o,x])=>`<div><span class="n ${i==='nv'?'neuvo':''}" aria-hidden="true">${$(i).innerHTML}</span><p><b>${o}.</b> ${x}</p></div>`).join('')}</div><button class="b go" data-a="tutki">Selvä</button>`)};
 /* Kesken jäänyt peli, johon listasta pääsee takaisin. Eilistä päivän murhaa ei voi jatkaa */
-const kesken=()=>!M.v||!M.p[M.v]?null:M.v==='pv-'+hki()?'Päivän murha':T.find(x=>x.id===M.v)?.nimi;
+const kesken=()=>!M.v||!M.p[M.v]?null:M.v==='pv-'+hki()?'Päivän murha':T.find((x,i)=>x.id===M.v&&aukiko(i))?.nimi;
 const saadot=()=>`<label for="v-m">Musiikki<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><label for="v-f">Äänet<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><button class="b" data-a="tekijat">Tekijät</button>`;
 const tekijat=()=>ask(`<h2>Tekijät</h2><p>Viikinkimurhat, Suorni Games.</p><p class="pieni">Kuvat ja musiikki on tehty tekoälyllä.</p><p class="pieni">Fontit Alegreya Sans ja Grenze Gotisch: SIL Open Font License.</p><p class="pieni"><a href="https://suorni.fi/viikinkimurhat/?tietosuoja" target="_blank" rel="noopener">Tietosuojaseloste</a></p><button class="b go" data-a="tutki">Sulje</button>`);
 function tuomitse(p){ask(`<div class="tulos" style="--c:#8a6a45"><img src="${H[p].i}" alt=""><h2>Käräjät hiljenevät…</h2></div>`);AANI.soi('jysa',1);AANI.hiljaa(2.3);kello();setTimeout(()=>{
  const oik=t.up!=null||t.k.every(q=>G.m[q]===R[q]),mu=PL.murhaaja(t,R),hv=oik||t.vale?null:t.k.find(q=>!PL.pitaa(t,q,{...G.m,[t.u]:uhri()}));
  if(oik&&p===mu){const n=G.vi+G.vk,s=n?n<3?2:1:3,i=T.indexOf(t),KI=t.pv?[]:LUVUT.map((_,c)=>c).filter(c=>!lukuAuki(c));M.td[t.id]=Math.max(s,M.td[t.id]||0);cfg.m?AANI.musa('voitto'):AANI.soi('voitto',.8);if(t.pv){delete M.td[t.id];M.pv[t.pv]=[s,Math.round(G.s),G.vk,G.vi,0]}
-  const SU=seur(i);ask(`<div class="tulos" style="--c:${H[p].c}"><img src="${H[p].i}" alt=""><h2>${H[p].n} tunnustaa</h2><p class="say">”${t.tu}”</p><p>${t.tm}</p>${t.vs?`<p class="dim"><b>Valehtelija:</b> ${t.vs}</p>`:''}${KI.filter(lukuAuki).map(c=>`<p><b>Uusi luku aukesi: ${LUVUT[c].nimi}!</b></p>`).join('')}${tahdet(s)}<p class="dim">Aika ${aikaH(G.s)}, vinkkejä ${G.vk}, virheitä ${G.vi}</p></div>${t.pv?'<button class="b go" data-a="taulu">Tulostaulu</button><button class="b" data-a="kylaan">Tapaukset</button>':''}<div class="rivi" ${t.pv?'hidden':''}><button class="b ${SU?'':'go'}" data-a="kylaan">Tapaukset</button>${SU?`<button class="b go" data-a="avaa:${SU.id}">Seuraava murha</button>`:''}</div>`);G=tyhja();delete M.v;talleta();ahto=null;return}
+  const SU=seur(i),DL=!KOKO&&!t.pv&&!ennen(1);ask(`<div class="tulos" style="--c:${H[p].c}"><img src="${H[p].i}" alt=""><h2>${H[p].n} tunnustaa</h2><p class="say">”${t.tu}”</p><p>${t.tm}</p>${t.vs?`<p class="dim"><b>Valehtelija:</b> ${t.vs}</p>`:''}${KI.filter(lukuAuki).map(c=>`<p><b>Uusi luku aukesi: ${LUVUT[c].nimi}!</b></p>`).join('')}${tahdet(s)}<p class="dim">Aika ${aikaH(G.s)}, vinkkejä ${G.vk}, virheitä ${G.vi}</p></div>${DL?`<div class="kauppa"><p><b>Ratkaisit koko luvun ${LUVUT[0].nimi}!</b></p>${kauppaH()}</div>`:''}${t.pv?'<button class="b go" data-a="taulu">Tulostaulu</button><button class="b" data-a="kylaan">Tapaukset</button>':''}<div class="rivi" ${t.pv?'hidden':''}><button class="b ${SU?'':'go'}" data-a="kylaan">Tapaukset</button>${SU?`<button class="b go" data-a="avaa:${SU.id}">Seuraava murha</button>`:''}</div>`);G=tyhja();delete M.v;talleta();ahto=null;return}
  G.vi++;AANI.soi('tappio',.7);AANI.soi('pollo',.45,3.2);talleta();
  ask(`<div class="tulos" style="--c:${H[p].c}"><img src="${H[p].i}" alt=""><h2>${oik?'Syytön!':'Todisteet eivät riitä'}</h2>${oik?`<p class="say">”${t.vv[p]}”</p>`:''}</div>${ahtoH(oik?`<p>${H[p].n} ei ollut ${H[t.u].g} kanssa samassa tilassa. Katso, kuka oli.</p>`:`<p>Kartta ei pidä. ${hv?`${H[hv].n} sanoi: ”${t.v[hv].t}” Se ei täsmää.`:t.vale?'Tasan yhden vihjeen pitää olla vale, ja muiden pitää täsmätä.':''}</p>`)}<button class="b go" data-a="tutki">Takaisin tutkimaan</button>`);if(!oik&&hv)val=hv;piirra()},2300)}
 
@@ -1942,9 +1954,10 @@ let PVT=null,PAI=null,TA=null,TV='tanaan';
 const hki=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Helsinki'}).format(new Date()),pvAuki=()=>Object.keys(M.td).length>4,aikaH=s=>(s=Math.round(s),(s/60|0?(s/60|0)+' min ':'')+s%60+' s');
 /* Tulospalvelu on omalla sivustolla, WordPress-lisäosassa viikinkimurhat. Android-peli käyttää samaa taulua */
 const API=APPI?'https://suorni.fi/index.php?rest_route=/viikinkimurhat/v1/':/\/wp-content\/(plugins|uploads)\/viikinkimurhat\//.test(location.pathname)?location.pathname.split('/wp-content/')[0]+'/index.php?rest_route=/viikinkimurhat/v1/':'';
+const haePAI=async()=>PAI=PAI||await(await fetch('paivat.json',{cache:'no-cache'})).json(),pvT=d=>{const n=PAI.length,i=((Date.parse(d)-Date.parse('2026-12-28'))/864e5%n+n)%n;return{...PAI[i],id:'pv-'+d,pv:d,nimi:'Päivän murha',kuva:'k_paiva.jpg'}};
 async function paiva(){const d=hki();if(!pvAuki())return ask(`<h2>Päivän murha</h2>${ahtoH(`<p>Joka päivä uusi murha, kaikille sama. Se aukeaa, kun olet ratkaissut viisi tapausta. Nyt ${Object.keys(M.td).length}.</p>`)}<button class="b go" data-a="tutki">Selvä</button>`);
- if(M.pv[d])return taulu();try{PAI=PAI||await(await fetch('paivat.json',{cache:'no-cache'})).json()}catch{return ask(`<h2>Päivän murha</h2><p>Murhaa ei saatu ladattua. Tarkista yhteys ja yritä uudestaan.</p><button class="b go" data-a="tutki">Selvä</button>`)}
- const n=PAI.length,i=((Date.parse(d)-Date.parse('2026-12-28'))/864e5%n+n)%n;PVT={...PAI[i],id:'pv-'+d,pv:d,nimi:'Päivän murha',kuva:'k_paiva.jpg'};for(const k in M.p)if(k.startsWith('pv-')&&k!==PVT.id)delete M.p[k];TEE.avaa(PVT.id);piirra()}
+ if(M.pv[d])return taulu();try{await haePAI()}catch{return ask(`<h2>Päivän murha</h2><p>Murhaa ei saatu ladattua. Tarkista yhteys ja yritä uudestaan.</p><button class="b go" data-a="tutki">Selvä</button>`)}
+ PVT=pvT(d);for(const k in M.p)if(k.startsWith('pv-')&&k!==PVT.id)delete M.p[k];TEE.avaa(PVT.id);piirra()}
 /* Lähettää nimen, luvuissa kerätyt tähdet ja vielä lähettämättömät päivän tulokset. Ilman nimeä vain hakee taulun */
 async function hae(){const td=Object.values(M.td).reduce((a,b)=>a+b,0),U=Object.entries(M.pv).filter(([d,x])=>!x[4]&&Date.parse(hki())-Date.parse(d)<=864e5),x=await fetch(API+'taulu',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(VP.n?{avain:VP.a,nimi:VP.n,yht:td,tulokset:U.map(([d,x])=>({paiva:d,tahdet:x[0],aika:x[1],vinkit:x[2],virheet:x[3]}))}:{}),signal:AbortSignal.timeout?.(9000)}),j=await x.json();
  if(!x.ok)throw{oma:j.code==='vm'&&j.message};if(VP.n)U.forEach(([d])=>M.pv[d][4]=1);kirjoita('vm-tila',M);return j}
@@ -1956,10 +1969,42 @@ function tauluH(e=''){const d=hki(),o=M.pv[d],L=TA?.[TV]||[];let pu=0;for(let k=
  ${!o&&pvAuki()?'<button class="b go" data-a="paiva">Ratkaise päivän murha</button>':''}${API&&VP.n?`<button class="b" data-a="nimi">Nimi: ${VP.n}</button>`:''}<button class="b ${o||!pvAuki()?'go':''}" data-a="${$('alku').hidden?'kylaan':'tutki'}">Sulje</button>`)}
 async function nimea(){const n=$('nimi').value.trim().replace(/\s+/g,' ');if(!/^[\p{L}\p{N} _-]{2,16}$/u.test(n))return nimiH('Nimessä pitää olla 2–16 merkkiä: kirjaimia, numeroita, väli tai viiva.');const v={...VP};VP={a:VP.a||[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),n};
  try{ask('<h2>Tulostaulu</h2><p>Haetaan tuloksia…</p>');TA=await hae();kirjoita('vm-pelaaja',VP);tauluH()}catch(q){VP=v;nimiH(q.oma||'Yhteys ei toiminut. Yritä hetken päästä uudestaan.')}}
-/* Siirtokoodi: lukujen tähdet tapausten järjestyksessä ja tarkiste, jotta peli jatkuu toisessa laitteessa tai osoitteessa */
-const tark=x=>[...x].reduce((a,c,i)=>(a+(+c+1)*(i+7))%97,0),koodi=()=>{const x=KJ.map(x=>M.td[x.id]||0).join('').replace(/0+$/,'')||'0';return'VM'+x+'-'+tark(x)};
-const siirto=(v='')=>ask(`<h2>Siirrä peli</h2><p>Kopioi koodi ja liitä se toisessa laitteessa tai osoitteessa tähän samaan kohtaan. Koodi siirtää ratkaistut tapaukset ja tähdet.</p><textarea id="koodi" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Siirtokoodi">${koodi()}</textarea>${v?`<p class="virhe" role="alert">${v}</p>`:''}<div class="rivi"><button class="b" data-a="kopioi">Kopioi</button><button class="b" data-a="tuo">Käytä koodi</button></div><button class="b go" data-a="tutki">Sulje</button>`);
-function tuo(){const m=$('koodi').value.replace(/\s/g,'').match(/^VM([0-3]+)-(\d+)$/i);if(!m||tark(m[1])!==+m[2]||m[1].length>KJ.length)return siirto('Koodi ei kelpaa. Kopioi se kokonaan ja yritä uudestaan.');[...m[1]].forEach((s,i)=>{if(+s)M.td[KJ[i].id]=Math.max(+s,M.td[KJ[i].id]||0)});kirjoita('vm-tila',M);alku();siirto('Valmis! Tapaukset on siirretty.')}
+/* Siirtokoodi VM2: tähdet (järjestys KJ), kesken olevat pelit, päivän murhien tulokset ja tulostaulun tunnus.
+ Muoto VM2-<base64 JSON>-<tarkiste>. Vanha koodi VM<tähdet>-<tarkiste> kelpaa edelleen: se vain lisää tähtiä.
+ Koodi voi tulla keneltä tahansa, joten jokainen kohta tarkistetaan ja peli kootaan uusista olioista. Mitään koodin tekstiä ei näytetä HTML:nä. */
+const tark=x=>[...x].reduce((a,c,i)=>(a+(+c+1)*(i+7))%97,0),fnv=x=>{let h=2166136261;for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0;return h.toString(16).padStart(8,'0')},
+ PV0=Date.parse('2026-12-28'),pvNo=d=>Math.round((Date.parse(d)-PV0)/864e5),pvD=n=>new Date(PV0+n*864e5).toISOString().slice(0,10),NIMI=/^[\p{L}\p{N} _-]{2,16}$/u,
+ onAlku=g=>g&&(g.s>0||Object.keys(g.m||{}).length>0),onPeli=()=>Object.keys(M.td).length>0||Object.values(M.p).some(onAlku)||Object.keys(M.pv||{}).length>0||!!VP.n,
+ pakkaa=(t,g)=>[t.k.map(p=>g.m[p]??-1),Object.keys(g.x||{}).map(Number),Object.entries(g.e||{}).map(([a,x])=>[+a,x]),g.vi|0,g.vk|0,Math.round(g.s||0),g.o|0,g.w|0],
+ koodi=()=>{const j={t:KJ.map(x=>M.td[x.id]||0).join('').replace(/0+$/,''),p:KJ.map((x,i)=>[i,M.p[x.id]]).filter(([,g])=>onAlku(g)).map(([i,g])=>[i,...pakkaa(KJ[i],g)]),d:Object.entries(M.pv||{}).map(([d,x])=>[pvNo(d),x[0],x[1]|0,x[2]|0,x[3]|0,x[4]?1:0])},g=PVT&&M.p[PVT.id]||M.p['pv-'+hki()];
+  if(onAlku(g))j.g=[pvNo(hki()),PVT?.pv===hki()||PAI?pakkaa(PVT?.pv===hki()?PVT:pvT(hki()),g):[[],[],[],g.vi|0,g.vk|0,Math.round(g.s||0),g.o|0,g.w|0]];
+  const v=KJ.findIndex(x=>x.id===M.v);if(v>=0)j.v=v;if(M.nn)j.n=1;if(VP.n&&VP.a)j.k=[VP.a,VP.n];
+  const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(j)))).replace(/=+$/,'');return'VM2-'+b+'-'+fnv(b)},
+ luku=(x,a,b)=>{if(!Number.isInteger(x)||x<a||x>b)throw 0;return x},taul=(x,n)=>{if(!Array.isArray(x)||x.length>n)throw 0;return x},
+ pura=(t,a)=>{taul(a,8);const N=t.n*t.n-1,g=tyhja(),vapaa=x=>{luku(x,0,N);if(este2(t,x))throw 0;return x},K=taul(a[0],t.k.length);if(K.length!==t.k.length)throw 0;
+  K.forEach((x,i)=>{if(luku(x,-1,N)>=0)g.m[t.k[i]]=vapaa(x)});taul(a[1],N+1).forEach(x=>g.x[vapaa(x)]=1);
+  taul(a[2],N+1).forEach(r=>{taul(r,2);if(typeof r[1]!=='string'||!r[1]||r[1].length>t.k.length||new Set(r[1]).size!==r[1].length||[...r[1]].some(p=>!t.k.includes(p)))throw 0;g.e[vapaa(r[0])]=r[1]});return luvut(g,a)},
+ luvut=(g,a)=>{g.vi=luku(a[3],0,9999);g.vk=luku(a[4],0,9999);g.s=luku(a[5],0,1e8);const o=luku(a[6],0,99),w=luku(a[7],0,999);if(o)g.o=o;if(w)g.w=w;return g},este2=(t,a)=>t.e[a]||PL.keski(t,a);
+/* Palauttaa pelin {M, VP} tai virhetekstin. Ei muuta mitään */
+async function lueKoodi(x){x=x.replace(/\s/g,'');const HUONO='Koodi ei kelpaa. Kopioi se kokonaan ja yritä uudestaan.';if(x.length>2e5)return HUONO;
+ const q=x.match(/^VM2-([A-Za-z0-9+/]+)-([0-9a-f]{8})$/);if(!q||fnv(q[1])!==q[2])return HUONO;
+ try{const j=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(q[1]),c=>c.charCodeAt(0)))),u={td:{},p:{},pv:{}};let k={};
+  if(typeof j.t!=='string'||!/^[0-3]*$/.test(j.t))throw 0;if(j.t.length>KJ.length||taul(j.p,999).some(r=>r?.[0]>=KJ.length))return'Koodi on uudemmasta versiosta. Päivitä peli ja yritä uudestaan.';
+  [...j.t].forEach((s,i)=>{if(+s)u.td[KJ[i].id]=+s});for(const r of j.p){taul(r,9);const y=KJ[luku(r[0],0,KJ.length-1)];u.p[y.id]=pura(y,r.slice(1))}
+  for(const r of taul(j.d,20000)){taul(r,6);u.pv[pvD(luku(r[0],-400,20000))]=[luku(r[1],1,3),luku(r[2],0,1e8),luku(r[3],0,9999),luku(r[4],0,9999),luku(r[5],0,1)]}
+  if(j.g){taul(j.g,2);const d=hki();if(luku(j.g[0],-400,20000)===pvNo(d)&&!u.pv[d]){taul(j.g[1],8);/* ilman verkkoa kartta tyhjenee, mutta aika ja virheet säilyvät */await haePAI().catch(()=>{});u.p['pv-'+d]=PAI&&j.g[1][0]?.length?pura(pvT(d),j.g[1]):luvut(tyhja(),j.g[1])}}
+  if(j.v!=null){const y=KJ[luku(j.v,0,KJ.length-1)];if(u.p[y.id])u.v=y.id}if(j.n===1)u.nn=1;
+  if(j.k){taul(j.k,2);if(!/^[0-9a-f]{32}$/.test(j.k[0])||typeof j.k[1]!=='string'||!NIMI.test(j.k[1]))throw 0;k={a:j.k[0],n:j.k[1]}}return{M:u,VP:k}}catch{return HUONO}}
+const ratk=m=>Object.keys(m.td).length,tahtia=m=>Object.values(m.td).reduce((a,b)=>a+b,0),keskL=m=>Object.values(m.p).filter(onAlku).length;let TUO=null;
+const siirto=(v='')=>ask(`<h2>Siirrä peli</h2><p>${APPI?'Kopioi koodi ja liitä se toisessa laitteessa kohtaan Jatka koodilla.':'Kopioi koodi. Avaa sovellus ja valitse alussa Jatka koodilla.'} Mukana ovat tähdet, ratkaistut tapaukset ja kesken olevat pelit${VP.n?' sekä tulostaulun nimimerkki':''}.</p>${VP.n?'<p class="pieni"><b>Älä jaa koodia muille.</b> Sillä voi pelata sinun nimimerkilläsi.</p>':''}<textarea id="koodi" rows="3" readonly aria-label="Siirtokoodi">${koodi()}</textarea>${v?`<p role="status"><b>${v}</b></p>`:''}<button class="b go" data-a="kopioi">Kopioi koodi</button><div class="rivi"><button class="b" data-a="tuoH">Jatka koodilla</button><button class="b" data-a="tutki">Sulje</button></div>`),
+ tuoH=(v='')=>ask(`<h2>Jatka koodilla</h2><p>Avaa peli siellä, missä pelasit ennen. Valitse Asetukset, Siirrä peli ja Kopioi koodi. Liitä koodi tähän.</p><textarea id="koodi" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Liitä siirtokoodi" placeholder="VM2-…"></textarea>${v?`<p class="virhe" role="alert">${v}</p>`:''}<button class="b go" data-a="tuo">Jatka peliä</button><button class="b" data-a="tutki">Peruuta</button>`),
+ valmisH=()=>ask(`<h2>Peli siirretty</h2><p>Ratkaistuja tapauksia ${ratk(M)}, tähtiä ${tahtia(M)}.${VP.n?` Nimimerkkisi on ${VP.n}.`:''}</p><button class="b go" data-a="tutki">Jatka peliä</button>`);
+async function tuo(){const x=$('koodi').value,w=x.replace(/\s/g,'').match(/^VM([0-3]+)-(\d+)$/i);
+ if(w){if(tark(w[1])!==+w[2]||w[1].length>KJ.length)return tuoH('Koodi ei kelpaa. Kopioi se kokonaan ja yritä uudestaan.');[...w[1]].forEach((s,i)=>{if(+s)M.td[KJ[i].id]=Math.max(+s,M.td[KJ[i].id]||0)});kirjoita('vm-tila',M);alku();return valmisH()}
+ const u=await lueKoodi(x);if(typeof u==='string'){tuoH(u);$('koodi').value=x.slice(0,2e5);return}TUO=u;if(!onPeli())return korvaa();
+ const r=(n,a,b)=>`<tr><th>${n}</th><td>${a}</td><td>${b}</td></tr>`,vaihtuu=VP.n&&u.VP.a&&u.VP.a!==VP.a;
+ ask(`<h2>Korvataanko nykyinen peli?</h2><p>Tässä laitteessa on jo peli. Jos jatkat koodilla, se katoaa.</p><table class="vert"><tr><td></td><th>Nyt</th><th>Koodissa</th></tr>${r('Ratkaistu',ratk(M),ratk(u.M))}${r('Tähtiä',tahtia(M),tahtia(u.M))}${r('Kesken',keskL(M),keskL(u.M))}${r('Nimimerkki',VP.n||'ei ole',u.VP.n||(VP.n?'pysyy samana':'ei ole'))}</table>${vaihtuu?`<p class="pieni">Nimimerkki ${VP.n} jää tulostaululle. Jos haluat sen pois, peruuta ja valitse ensin Tulostaulu, oma nimesi ja Poista tietoni.</p>`:''}<button class="b" data-a="korvaa">Korvaa peli</button><button class="b go" data-a="tutki">Pidä nykyinen</button>`)}
+function korvaa(){if(!TUO)return;M=TUO.M;if(TUO.VP.a){VP=TUO.VP;kirjoita('vm-pelaaja',VP)}TUO=null;TA=null;kirjoita('vm-tila',M);alku();valmisH()}
 
 /* ---------- Alkunäyttö ja logo ---------- */
 let logoOhi=false,kansiOhi=false; /* järjestys: portti (napautus avaa äänet), Suorni Games, kansi, lista */
@@ -1967,12 +2012,14 @@ let logoOhi=false,kansiOhi=false; /* järjestys: portti (napautus avaa äänet),
 const lukuNo=i=>LUVUT.findLastIndex(l=>l.a<=i),osaT=c=>T.slice(LUVUT[c].a,LUVUT[c+1]?.a),tehty=c=>osaT(c).filter(x=>M.td[x.id]).length,
  /* seuraava avoin ja ratkaisematon: ensin tästä eteenpäin, sitten listan alusta */
  seur=i=>{const A=T.map((_,j)=>j).filter(j=>!M.td[T[j].id]&&aukiko(j));return T[A.find(j=>j>i)??A[0]]},
- ennen=c=>T.slice(0,LUVUT[c].a).filter(x=>!M.td[x.id]).length,lukuAuki=c=>!c||tehty(c)>0||!ennen(c),
- aukiko=i=>{const c=lukuNo(i),l=LUVUT[c],O=osaT(c),y=O.reduce((m,x,j)=>M.td[x.id]?j:m,-1);return lukuAuki(c)&&i-l.a<=y+1||M.p[T[i].id]?.s>0};
+ ennen=c=>T.slice(0,LUVUT[c].a).filter(x=>!M.td[x.id]).length,lukuAuki=c=>!c||KOKO&&(tehty(c)>0||!ennen(c)),
+ aukiko=i=>{const c=lukuNo(i);if(c&&!KOKO)return false;const l=LUVUT[c],O=osaT(c),y=O.reduce((m,x,j)=>M.td[x.id]?j:m,-1);return lukuAuki(c)&&i-l.a<=y+1||M.p[T[i].id]?.s>0};
+/* Demon listan loppu: mitä koko pelissä on */
+const demoH=()=>{const n=T.slice(LUVUT[1].a).filter(x=>M.td[x.id]).length;return`<div class="kauppa">${kauppaH()}<div class="kannet">${LUVUT.slice(1).map(l=>`<img loading="lazy" src="${T[l.a].kuva}" alt="${l.nimi}">`).join('')}</div>${n?`<p class="pieni">${n} muiden lukujen ratkaisua on tallessa ja odottaa koko pelissä.</p>`:''}<button class="b" data-a="siirto">Siirrä peli</button></div>`};
 function alku(){t=null;$('peli').inert=true;const a=$('alku'),pi=T.reduce((m,x,i)=>M.td[x.id]?i:m,-1);a.hidden=false; /* auki ovat kaikki ratkaistuun asti ja seuraava */
 
- a.className=logoOhi&&!kansiOhi?'kansi':'';a.innerHTML=kansiOhi?`<div class="li"><h1>Viikinkimurhat</h1><div class="lista">${T.map((x,i)=>{const c=lukuNo(i),l=LUVUT[c],auki=aukiko(i),k=M.p[x.id]&&(Object.keys(M.p[x.id].m||{}).length);return(i===l.a?`<div class="luku"><h2>${l.nimi}</h2>${l.alla?`<p>${l.alla}</p>`:''}<p>${lukuAuki(c)?`Tapaukset ${l.a+1}–${l.a+osaT(c).length}. Ratkaistu ${tehty(c)}.`:`Aukeaa, kun kaikki aiemmat tapaukset on ratkaistu. Jäljellä ${ennen(c)}.`}</p></div>`:'')+`<button class="tap" data-a="avaa:${x.id}" ${auki?'':'disabled'}><img loading="lazy" src="${x.kuva}" alt=""><span><h2>${x.nimi}</h2><small>Tapaus ${i+1}, ${auki?x.taso.toLowerCase()+(k?', kesken':''):'lukossa'}</small>${tahdet(M.td[x.id]||0)}</span></button>`}).join('')}</div></div><div class="palkki">${kesken()?`<button class="b go jatko" data-a="palaa">Takaisin peliin: ${kesken()}</button>`:''}<button class="b ${pvAuki()&&!M.pv[hki()]&&!kesken()?'go':''}" data-a="paiva">Päivän murha</button><button class="b" data-a="taulu">Tulostaulu</button><button class="b" data-a="asetukset">Asetukset</button></div>`
- :logoOhi?`<div><h1>Viikinkimurhat</h1><p class="lause">Kylässä on murhaaja. Onneksi kylässä olet myös sinä, lainlukija. Käräjät alkavat heti, kun saat puurosi syötyä.</p><button class="b go" data-a="kansi">Astu käräjille</button></div>`
+ a.className=logoOhi&&!kansiOhi?'kansi':'';a.innerHTML=kansiOhi?`<div class="li"><h1>Viikinkimurhat</h1><div class="lista">${T.slice(0,KOKO?T.length:LUVUT[1].a).map((x,i)=>{const c=lukuNo(i),l=LUVUT[c],auki=aukiko(i),k=M.p[x.id]&&(Object.keys(M.p[x.id].m||{}).length);return(i===l.a?`<div class="luku"><h2>${l.nimi}</h2>${l.alla?`<p>${l.alla}</p>`:''}<p>${lukuAuki(c)?`Tapaukset ${l.a+1}–${l.a+osaT(c).length}. Ratkaistu ${tehty(c)}.`:`Aukeaa, kun kaikki aiemmat tapaukset on ratkaistu. Jäljellä ${ennen(c)}.`}</p></div>`:'')+`<button class="tap" data-a="avaa:${x.id}" ${auki?'':'disabled'}><img loading="lazy" src="${x.kuva}" alt=""><span><h2>${x.nimi}</h2><small>Tapaus ${i+1}, ${auki?x.taso.toLowerCase()+(k?', kesken':''):'lukossa'}</small>${tahdet(M.td[x.id]||0)}</span></button>`}).join('')}${KOKO?'':demoH()}</div></div><div class="palkki">${kesken()?`<button class="b go jatko" data-a="palaa">Takaisin peliin: ${kesken()}</button>`:''}<button class="b ${pvAuki()&&!M.pv[hki()]&&!kesken()?'go':''}" data-a="paiva">Päivän murha</button><button class="b" data-a="taulu">Tulostaulu</button><button class="b" data-a="asetukset">Asetukset</button></div>`
+ :logoOhi?`<div><h1>Viikinkimurhat</h1><p class="lause">Kylässä on murhaaja. Onneksi kylässä olet myös sinä, lainlukija. Käräjät alkavat heti, kun saat puurosi syötyä.</p><button class="b go" data-a="kansi">Astu käräjille</button>${APPI&&!onPeli()?'<button class="b" data-a="tuoH">Jatka koodilla</button>':''}</div>`
  :`<div><button class="b go" data-a="kaynnista">Avaa kylän portti</button></div>`;
  /* näytä ensimmäinen ratkaisematon tapaus */a.scrollTop=0;const i=Math.max(0,T.indexOf(seur(pi)));if(kansiOhi&&i>1)a.querySelectorAll('.tap')[i].scrollIntoView({block:'center'})}
 const SGL=()=>{const im=(k,x,y,w,h,c)=>`<g class="so ${c}"><image href="sg_${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`,kv=im('kirves',165,140,424,398,'s2');
@@ -2006,12 +2053,12 @@ const TEE={
  kumoa(){const h=G.hi.pop();if(h)[G.m,G.x,G.e]=JSON.parse(h);ahto=osu=null;AANI.soi('napsu',.5)},
  vinkki(){hohtoT=Date.now();vinkki();AANI.soi('oivallus',.4);requestAnimationFrame(()=>$('puhe').scrollIntoView({block:'nearest'}))},nayta(){if(!vihjeP)return;if(!ohje())G.vk++;const p=vihjeP;vihjeP=ahto=osu=null;aseta(p,R[p])},
  valikko,tarina,tuomitse,tekijat,selva(){ahto=osu=vihjeP=null},asetukset:()=>ask(`<h2>Asetukset</h2>${saadot()}<button class="b" data-a="siirto">Siirrä peli</button><button class="b go" data-a="tutki">Sulje</button>`),
- saannot:()=>saannot(1),saannot2:()=>saannot(0),napit,tutki(){kiinni();if(t&&!M.nn&&!ohje())napit()},palaa(){M.v?.startsWith('pv-')?paiva():TEE.avaa(M.v)},
+ saannot:()=>saannot(1),saannot2:()=>saannot(0),napit,tutki(){kiinni();if(t&&!M.nn&&!ohje())napit()},palaa(){if(kesken())M.v.startsWith('pv-')?paiva():TEE.avaa(M.v)},
  alusta:()=>ask(`<h2>Aloitetaanko alusta?</h2><p>Kartta ja merkinnät tyhjenevät. ${t.pv?'Aika, neuvot ja virheet säilyvät, koska päivän murhasta tulee tulos taululle.':'Myös aika, neuvot ja virheet nollautuvat.'}</p><button class="b go" data-a="alusta2">Aloita alusta</button><button class="b" data-a="tutki">Takaisin peliin</button>`),
  alusta2(){const s=G;G={...tyhja(),...t.pv&&{vi:s.vi,vk:s.vk,s:s.s,w:s.w}};ahto=osu=vihjeP=syy=null;kysytty='';tila='e';val=t.k[0];kiinni();AANI.soi('napsu',.5)},
  kylaan(){kiinni();kello();talleta();AANI.musa('kyla');AANI.tausta('ulko');alku()},
- paiva(){paiva()},taulu(){taulu()},katso(){taulu(1)},nimi(){nimiH()},nimea(){nimea()},unohda(){unohda()},siirto(){siirto()},tuo,valilehti(k){TV=k;tauluH()},
- kopioi(){const k=$('koodi');k.value=koodi();k.select();(navigator.clipboard?.writeText(k.value)||Promise.reject()).catch(()=>document.execCommand('copy'));siirto('Koodi on kopioitu.')}};
+ paiva(){paiva()},taulu(){taulu()},katso(){taulu(1)},nimi(){nimiH()},nimea(){nimea()},unohda(){unohda()},siirto(){siirto()},tuoH(){tuoH()},tuo,korvaa,valilehti(k){TV=k;tauluH()},
+ kopioi(){const k=$('koodi');k.select();const ok=()=>siirto('Koodi on kopioitu.'),v=()=>{$('koodi')?.select();document.execCommand('copy')?ok():siirto('Kopiointi ei onnistunut. Valitse koodi ja kopioi se itse.')};navigator.clipboard?.writeText?navigator.clipboard.writeText(k.value).then(ok,v):v()}};
 document.addEventListener('click',e=>{AANI.heraa();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,x]=b.dataset.a.split(':');if(t)kello();TEE[f]?.(x);if(t){talleta();piirra()}});
 document.addEventListener('input',e=>{if(e.target.id==='v-m')cfg.m=+e.target.value;else if(e.target.id==='v-f')cfg.f=+e.target.value;else return;AANI.saada();kirjoita('vm-aani',cfg)});
 /* Androidin takaisin-nappi: false = listasta sovellus jää taustalle */
