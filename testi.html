@@ -280,8 +280,67 @@ dialog h2,.tulos h2{color:#ffe2a4}
 #peli .ahto .say{padding-inline:10%}
 #peli .ahto .say button{font-family:"Alegreya Sans",sans-serif}
 #peli #paneli{scrollbar-width:thin}
+
+/* Esittelyssä koko kehys, tutkinnassa kartta läheltä. */
+#kentta{background:#281608 url(vuono2.png) center/cover}
+#peli #kentta{--laajuus:1.44}
+#peli #lauta{width:var(--k);height:var(--k)}
+@media(orientation:portrait) and (max-width:699px){
+ #peli,#peli.n7,#peli.n8{--k:min(98vw,max(245px,100dvh - 337px))}
+ #peli #kentta,#peli:is(.n7,.n8) #kentta{height:calc(var(--k) + 8px)}
+ #peli #ep{justify-content:center;grid-auto-columns:minmax(0, min(29vw,122px))}
+ #peli #ep button img{width:min(94%,91px);max-width:100%;height:auto;aspect-ratio:1}
+ #peli #ep button b{font-size:clamp(14px,4vw,18px)}
+ #peli #ep:has(button:nth-child(6)) b{font-size:13px}
+}
+@media(max-height:740px) and (orientation:portrait){
+ #peli #ep button img{width:min(90%,58px)}
+ #peli #paneli{padding-block:5px;gap:4px}
+ #peli #apu3 button{min-height:44px}
+}
+@media(min-width:700px) and (orientation:portrait){
+ #peli,#peli.n7,#peli.n8{--k:min(98vw,100dvh - 470px)}
+ #peli #kentta,#peli:is(.n7,.n8) #kentta{height:calc(var(--k) + 8px)}
+}
+@media(min-width:640px) and (min-aspect-ratio:1/1){
+ #peli:not(.n7):not(.n8),#peli.n7,#peli.n8{--k:min(100vw - var(--pw) - 12px,100dvh - 68px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #kentta.lahenna #lauta{animation:lautaan .85s .45s cubic-bezier(.22,.7,.25,1) backwards}
+ #kentta.lahenna:before,#kentta.lahenna:after{animation:kehykseen .85s .45s cubic-bezier(.22,.7,.25,1) backwards}
+ @keyframes lautaan{from{transform:scale(.7)}to{transform:scale(1)}}
+ @keyframes kehykseen{from{transform:translate(-50%,-49%) scale(.7)}to{transform:translate(-50%,-49%) scale(1)}}
+}
+#peli #ep button img{background-color:#2b1a10;background-clip:padding-box}
+#peli #ep button[aria-pressed=true] img{outline:2px solid #ffbd3c;outline-offset:0}
+#peli #ep button b{padding-block:4px}
+#peli #paneli{background-color:#693712}
+#alku:not(.kansi)>.li{background:linear-gradient(#08161e44,transparent 155px,#17445155 350px,#1b353b 680px)}
+#alku:not(.kansi){background-color:#204752}
+#alku .tap,#alku>.palkki .b,dialog{border-image:none;border:2px solid #b18349;background:linear-gradient(100deg,#62341544,#7b411d55),url(pinnat.png) 66.667% 0/412% 420%;background-blend-mode:multiply;box-shadow:inset 0 0 0 2px #351906,inset 0 0 12px #371501,0 3px 6px #0007;border-radius:8px;color:#fff4d5;text-shadow:0 1px 3px #241304}
+#alku .tap{background-image:linear-gradient(100deg,#3b1a0855,#64260599),url(pinnat.png)}
+#alku .tap small,#alku .tap:disabled small{color:#fff3d4;text-shadow:0 1px 3px #1a0800}
+#alku .tap:disabled{filter:saturate(.81)}
+#alku .tap.kesken{outline:2px solid #ffcd67;box-shadow:0 0 14px #ffb13f99}
+#alku .tap img{filter:none}
+#alku>.palkki{background:#51311d}
+dialog{background-image:linear-gradient(#341804bc,#2c1409cb),url(pinnat.png);padding:21px}
+dialog .say{text-shadow:none}
+#peli header .valo5{position:relative;display:block;width:17px;height:32px;flex:none;pointer-events:none}
+#peli header .valo5:after{content:'';position:absolute;bottom:1px;left:2px;width:13px;height:10px;clip-path:polygon(0 0,100% 0,75% 100%,25% 100%);background:linear-gradient(#ffbd53,#45250e 24%,#ae6c34 58%,#2d1609)}
+.valo5 i{position:absolute;bottom:10px;left:2px;width:13px;height:21px;background:radial-gradient(ellipse at 50% 88%,#fffad1 12%,#ffd237 38%,#ff6a08 63%,#e83500);border-radius:80% 6% 60% 48%;transform:rotate(-13deg);transform-origin:50% 100%;box-shadow:0 0 10px 3px #ff8319aa}
+.valo5 i+i{height:15px;width:8px;left:4px;transform:rotate(12deg);background:#fff8ad}
+.valo5 i:after{content:'';position:absolute;width:2px;height:3px;border-radius:100%;background:#ffe97a;left:70%;top:0}
+@media(prefers-reduced-motion:no-preference){
+ .valo5 i{animation:tanssi5 .61s ease-in-out infinite alternate}
+ .valo5 i+i{animation-duration:.42s;animation-direction:alternate-reverse}
+ .valo5:last-of-type i{animation-delay:-.29s}
+ .valo5 i:after{animation:kipina5 1.17s linear infinite}
+ @keyframes tanssi5{0%{transform:rotate(-18deg) scale(.96,.84)}38%{transform:rotate(5deg) scale(.86,1.12)}70%{transform:rotate(-7deg) scale(1,.83)}100%{transform:rotate(-20deg) scale(.94,1.06)}}
+ @keyframes kipina5{from{transform:translate(0,6px)}to{transform:translate(4px,-12px);opacity:0}}
+}
 </style></head><body class="puuttuu eifontti">
-<div id="peli" inert><header><h1 id="nm"></h1><button class="n" data-a="kumoa" id="ku" aria-label="Kumoa"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M3 7h10a6 6 0 0 1 0 11H8"/></svg></button><button class="n" data-a="alusta" id="al" aria-label="Aloita alusta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 9A8.500 8.500 0 1 0 20.400 14.500M20 3v6.500h-6.500"/></svg></button><button class="n neuvo" data-a="vinkki" id="nv" aria-label="Kysy Ahdolta neuvoa"><img src="vanhin.webp" alt=""><i>?</i></button><button class="n" data-a="valikko" aria-label="Valikko"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 2h20M1 9h20M1 16h20" stroke="currentColor" stroke-width="3"/></svg></button></header>
+<div id="peli" inert><header><span class="valo5" aria-hidden="true"><i></i><i></i></span><h1 id="nm"></h1><span class="valo5" aria-hidden="true"><i></i><i></i></span><button class="n" data-a="kumoa" id="ku" aria-label="Kumoa"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M3 7h10a6 6 0 0 1 0 11H8"/></svg></button><button class="n" data-a="alusta" id="al" aria-label="Aloita alusta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 9A8.500 8.500 0 1 0 20.400 14.500M20 3v6.500h-6.500"/></svg></button><button class="n neuvo" data-a="vinkki" id="nv" aria-label="Kysy Ahdolta neuvoa"><img src="vanhin.webp" alt=""><i>?</i></button><button class="n" data-a="valikko" aria-label="Valikko"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 2h20M1 9h20M1 16h20" stroke="currentColor" stroke-width="3"/></svg></button></header>
 <div id="kentta"><div id="lauta"><svg id="pohja" aria-hidden="true"></svg><svg id="merkit" aria-hidden="true"></svg><div id="ruudut" role="group" aria-label="Kartta"></div></div></div>
 <div id="paneli"><div id="ep" role="group" aria-label="Epäillyt"></div><div id="puhe" aria-live="polite"></div><div id="tyo"></div><div id="apu3"><button id="kumoa3" class="b" data-a="kumoa">Kumoa</button><button id="kysy3" class="b" data-a="vinkki">Kysy Ahdolta</button></div></div></div>
 <div id="alku"></div><div id="logo" hidden></div><div id="lataus" hidden></div><dialog id="dlg"><div id="dl"></div></dialog>
@@ -1964,7 +2023,7 @@ const talleta=()=>{if(t)M.p[t.id]=G;kirjoita('vm2-tila',M)};
 /* Pelin alussa haetaan vain ydin: logo, napit, esineet, kansi ja seuraavan tapauksen väki. Muut kuvat haetaan, kun tapaus avataan.
  Epäonnistunut kuva haetaan itsestään uudelleen (4 yritystä). Musiikki alkaa latautua vasta ytimen jälkeen (LA.ydin). */
 const vaki=x=>x?[...new Set([...x.k.map(p=>H[p].i),H[x.u]?.i,x.kuva].filter(Boolean))]:[];
-const LA=(()=>{const S={},J=[],K=[],NAPIT=['esineet4.png','kehys3.png','veisto3.png','tammi2.png','vuono2.png','u_oranssi.webp','u_lankku.webp','u_lauta.webp','u_nelio.webp'],LOGO=['kilpi','kirves','korppi','lankku'].map(x=>`sg_${x}.webp`),
+const LA=(()=>{const S={},J=[],K=[],NAPIT=['hahmot5_1.png','hahmot5_2.png','esineet4.png','kehys3.png','veisto3.png','tammi2.png','vuono2.png','u_oranssi.webp','u_lankku.webp','u_lauta.webp','u_nelio.webp'],LOGO=['kilpi','kirves','korppi','lankku'].map(x=>`sg_${x}.webp`),
   FO=['f/g600.woff2','f/a500.woff2','f/a700.woff2','f/a800.woff2'],
   YD=[...FO,...NAPIT,'vanhin.webp','kuvakkeet.webp','portti.png','pinnat.png','uhri.webp','nuotio.webp',...vaki(T[T.reduce((m,x,i)=>M.td[x.id]?i:m,-1)+1]||T[0])],
   SA=['Ahto etsii lyhtyä. Lyhty on hänen kädessään.','Todistajia herätellään. Yksi ei herää. Se on uhri.','Epäillyt keksivät selityksiä. Hetki vielä.','Vene tuo kuvia. Soutaja pitää taukoa.','Kylä siivoaa jälkiä. Väärät jäljet jätetään.','Kaikki ovat syyttömiä. Vielä.'];
@@ -2050,8 +2109,23 @@ const kello=()=>{const n=Date.now();if(t&&!document.hidden&&!$('peli').inert)G.s
 
 /* Musiikki: luvun 1 jutuissa kevyt, vaikeammissa ja joka toisessa synkempi */
 const tutkiMusa=()=>{const i=T.indexOf(t);AANI.tausta('tupa');AANI.musa(t.vale||(i>=LUVUT[1].a||i<0)&&i%2?'tutkinta2':'tutkinta1');jannitti=taynna()},taynna=()=>t.k.every(p=>G.m[p]!=null);let jannitti=false;
+const kasvot5='UIPRVOKAsthlmenjabfrvygopkqcwSidxzQZXYHÅ';
+function kortti5(p){
+ const i=kasvot5.indexOf(p),f='hahmot5_'+(i<20?1:2)+'.png';
+ if(i<0||!LA.on(f))return `<img ${kirjain(H[p].n,H[p].c)} src="${H[p].i}" alt="">`;
+ return `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" style="background-image:url(${f});background-size:500% 400%;background-position:${i%5*25}% ${Math.floor(i%20/5)*100/3}%;background-repeat:no-repeat">`
+}
+function kasvokuva5(p,x,y){
+ const i=kasvot5.indexOf(p),f='hahmot5_'+(i<20?1:2)+'.png';
+ return i>=0&&LA.on(f)?`<g clip-path="url(#c-${p})"><svg x="${x-37}" y="${y-37}" width="74" height="74" overflow="hidden" viewBox="${i%5*100} ${Math.floor(i%20/5)*100} 100 100"><image href="${f}" width="500" height="400" preserveAspectRatio="none"/></svg></g>`:`<image href="${H[p].i}" x="${x-37}" y="${y-37}" width="74" height="74" clip-path="url(#c-${p})"/>`
+}
+function lahenna5(){
+ const k=$('kentta');k.classList.remove('lahenna');
+ const aloita=()=>{if(!$('alku').hidden)return;void k.offsetWidth;k.classList.add('lahenna')};
+ if($('dlg').open)$('dlg').addEventListener('close',aloita,{once:true});else aloita()
+}
 function avaa(id){t=PVT?.id===id?PVT:T.find(x=>x.id===id);G={...tyhja(),...M.p[id]};R=PL.ratkaisut(t,1)[0];val=t.k.find(p=>G.m[p]==null)||t.k[0];tila='e';vihjeP=syy=null;ahto=osu=null;$('alku').hidden=true;$('peli').inert=false;hetki=Date.now();M.v=id;
- pohja();if(!Object.keys(G.m).length&&!G.s)tarina();else if(!M.nn&&!ohje())napit();tutkiMusa();piirra()}
+ pohja();if(!Object.keys(G.m).length&&!G.s)tarina();else if(!M.nn&&!ohje())napit();tutkiMusa();piirra();lahenna5()}
 const tarina=()=>ask(`<img class="kuva" src="${t.kuva}" alt=""><h2>${t.nimi}</h2>${t.alku.map(x=>`<p>${x}</p>`).join('')}${ahtoH(`<p>${t.ahto}</p>`)}<button class="b go" data-a="tutki">${G.s>3||Object.keys(G.m).length?'Takaisin peliin':'Aloita tutkinta'}</button>`);
 
 /* ---------- Kartta ---------- */
@@ -2137,7 +2211,7 @@ function pohja(){hirret=rakennaHirret(t.n);const n=t.n,N=n*100;$('peli').classLi
  ${g}${o}${jaljet()}<rect x="-3" y="-3" width="${N+6}" height="${N+6}" fill="none" stroke="#160d07" stroke-width="14"/><rect x="-3" y="-3" width="${N+6}" height="${N+6}" fill="none" stroke="#b67639" stroke-width="8"/><rect x="-6" y="-6" width="${N+12}" height="${N+12}" fill="none" stroke="#ffe096" stroke-width="2"/>`;
  const q=$('ruudut');q.style.cssText=`grid-template:repeat(${n},1fr)/repeat(${n},1fr);inset:${1000/(N+20)}%`;
  q.innerHTML=Array.from({length:n*n},(_,a)=>`<button data-a="ruutu:${a}" ${este(a)||a===t.up?'disabled':''}></button>`).join('')}
-const nappula=(p,a,o={})=>{const x=sar(a)*100+50,y=rivi(a)*100+56;if(o.u&&LA.on('esineet4.png'))return `<g class="${o.uusi?'hk':''}"><title>${H[p].n}</title><circle cx="${x}" cy="${y+2}" r="36" fill="#190c07ba"/>${esineKuva(15,x-41,y-46,82)}</g>`;return`<g class="${o.uusi?'hk':''}"><circle cx="${x}" cy="${y+3}" r="38" fill="#000a"/><clipPath id="c-${p}"><circle cx="${x}" cy="${y}" r="35"/></clipPath><circle cx="${x}" cy="${y}" r="35" fill="#2b1a10"/><text x="${x}" y="${y+14}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="42" fill="${H[p].c||'#e9e4d8'}">${H[p].n[0]}</text><image href="${H[p].i}" x="${x-37}" y="${y-37}" width="74" height="74" clip-path="url(#c-${p})" ${o.u?'style="filter:grayscale(1) brightness(.75)"':''}/><circle cx="${x}" cy="${y}" r="36" fill="none" stroke="${o.v?'#ff5a3c':o.u?'#e9e4d8':H[p].c}" stroke-width="${o.v?7:5}" ${o.u?'stroke-dasharray="9 7"':''}/></g>`};
+const nappula=(p,a,o={})=>{const x=sar(a)*100+50,y=rivi(a)*100+56;if(o.u&&LA.on('esineet4.png'))return `<g class="${o.uusi?'hk':''}"><title>${H[p].n}</title><circle cx="${x}" cy="${y+2}" r="36" fill="#190c07ba"/>${esineKuva(15,x-41,y-46,82)}</g>`;return`<g class="${o.uusi?'hk':''}"><circle cx="${x}" cy="${y+3}" r="38" fill="#000a"/><clipPath id="c-${p}"><circle cx="${x}" cy="${y}" r="35"/></clipPath><circle cx="${x}" cy="${y}" r="35" fill="#2b1a10"/><text x="${x}" y="${y+14}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="42" fill="${H[p].c||'#e9e4d8'}">${H[p].n[0]}</text>${kasvokuva5(p,x,y)}<circle cx="${x}" cy="${y}" r="36" fill="none" stroke="${o.v?'#ff5a3c':o.u?'#e9e4d8':H[p].c}" stroke-width="${o.v?7:5}" ${o.u?'stroke-dasharray="9 7"':''}/></g>`};
 /* Ahdon nappi alkaa sykkiä, kun harjoitus neuvoo painamaan sitä tai pelaaja on ollut 40 s paikallaan */
 let kutsuT=0;function kutsu(){clearTimeout(kutsuT);const e=$('nv');e.classList.toggle('kutsu',kysy());if(!ohje()&&!valmis()&&!ahto)kutsuT=setTimeout(()=>e.classList.add('kutsu'),40000)}
 function piirra(){if(!t)return;const n=t.n,ri=risti(),u=uhri(),va=valmis(),onU=u!=null&&!este(u),vr=new Set,vs=new Set;if(va&&!jannitti&&!ohje()&&taynna()){jannitti=true;AANI.musa('jannite')}let s='';if(t.up!=null){vr.add(rivi(t.up));vs.add(sar(t.up))}
@@ -2157,7 +2231,7 @@ function piirra(){if(!t)return;const n=t.n,ri=risti(),u=uhri(),va=valmis(),onU=u
  $('merkit').innerHTML=s;$('merkit').style.setProperty('--v',t.n*1.3);$('paneli').classList.toggle('vk',!!vihjeP&&!!ahto);$('paneli').classList.toggle('vl',!!ahto&&!vihjeP&&/"selva"/.test(ahto));uusi=null;
  [...$('ruudut').children].forEach((b,a)=>b.setAttribute('aria-label',`Rivi ${rivi(a)+1}, sarake ${sar(a)+1}, ${t.hn[PL.hu(t,a)][0]}${t.e[a]?', '+t.e[a]:''}${t.p?.[a]?', '+PA[t.p[a]]:''}${t.j?Object.keys(t.j).filter(k=>t.j[k].includes(a)).map(k=>', '+JA[k]+(PL.paat(t,k).includes(a)?', pää':'')).join(''):''}${kuka[a]?', '+H[kuka[a]].n:''}${onU&&a===u?', uhri '+H[t.u].n:''}${G.x[a]?', rasti':''}`));
  $('nm').textContent=t.nimi;$('nm').classList.toggle('pitka',t.nimi.length>14);$('kumoa3').disabled=$('ku').disabled=!G.hi.length;$('kumoa3').textContent=sano('Kumoa');$('kysy3').textContent=kieli==='en'?'Ask Ahto':'Kysy Ahdolta';$('al').disabled=!G.hi.length&&!Object.keys(G.m).length&&!Object.keys(G.x).length&&!Object.keys(G.e).length&&G.l==null;
- $('ep').innerHTML=t.k.map(p=>`<button data-a="val:${p}" style="--c:${H[p].c}" class="${G.m[p]!=null?'pa':''}" aria-pressed="${va&&G.m[val]!=null?syy===p:val===p}"><img ${kirjain(H[p].n,H[p].c)} src="${H[p].i}" alt=""><b>${H[p].n}</b>${G.l===p?'<i class="vale">Vale</i>':''}<p>”${t.v[p].t}”</p></button>`).join('');
+ $('ep').innerHTML=t.k.map(p=>`<button data-a="val:${p}" style="--c:${H[p].c}" class="${G.m[p]!=null?'pa':''}" aria-pressed="${va&&G.m[val]!=null?syy===p:val===p}">${kortti5(p)}<b>${H[p].n}</b>${G.l===p?'<i class="vale">Vale</i>':''}<p>”${t.v[p].t}”</p></button>`).join('');
  $('puhe').innerHTML=opas?ahtoH(opas):val?`<p class="say oma"><b>${H[val].n}, ${H[val].a}:</b> ”${t.v[val].t}”</p>`:'';
  $('ep').classList.toggle('va',va);$('tyo').innerHTML=va?`<button class="b go" data-a="tuomitse:${syy}" ${syy?'':'disabled'}>${syy?'Syytä '+H[syy].p:'Napauta murhaajaa'}</button>${ohje()?'':`<button class="b" data-a="tila:p" aria-pressed="${tila==='p'}">Pyyhi</button>`}`:(ohje()?[]:[['e','Epäily'],['m','Varma'],['x','Rasti'],['p','Pyyhi'],...(t.vale?[['v','Vale']]:[])]).map(([k,x])=>`<button class="b" data-a="tila:${k}" aria-pressed="${k==='v'?G.l===val:tila===k}">${x}</button>`).join('');$('tyo').classList.toggle('viisi',!!t.vale&&!va);$('tyo').classList.toggle('yksi',va);$('tyo').classList.toggle('kaksi',va&&!ohje());$('tyo').hidden=ohje()&&!valmis();kutsu()}
 /* Alle 6 × 6 kartoilla myös esineen vieressä olevat ruudut rajataan, jotta seinän merkitys näkyy. */
@@ -2225,12 +2299,12 @@ const napit=()=>{M.nn=1;ask(`<h2>Apu on ylärivissä</h2><div class="saa napit">
 const kesken=()=>!M.v||!M.p[M.v]?null:M.v==='pv-'+hki()?'Päivän murha':T.find((x,i)=>x.id===M.v&&aukiko(i))?.nimi;
 const saadot=()=>`<label for="v-m">${sano("Musiikki")}<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><label for="v-f">${sano("Äänet")}<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><button class="b" data-a="tekijat">Tekijät</button>`;
 const tekijat=()=>ask(`<h2>Tekijät</h2><p>Viikinkimurhat, Suorni Games.</p><p class="pieni">Kuvat ja musiikki on tehty tekoälyllä.</p><p class="pieni">Fontit Alegreya Sans ja Grenze Gotisch: SIL Open Font License.</p><p class="pieni"><a href="https://suorni.fi/viikinkimurhat/?tietosuoja" target="_blank" rel="noopener">Tietosuojaseloste</a></p><button class="b go" data-a="tutki">${sano("Sulje")}</button>`);
-function tuomitse(p){ask(`<div class="tulos" style="--c:#8a6a45"><img src="${H[p].i}" alt=""><h2>Käräjät hiljenevät…</h2></div>`);AANI.soi('jysa',1);AANI.hiljaa(2.3);kello();setTimeout(()=>{
+function tuomitse(p){ask(`<div class="tulos" style="--c:#8a6a45">${kortti5(p)}<h2>Käräjät hiljenevät…</h2></div>`);AANI.soi('jysa',1);AANI.hiljaa(2.3);kello();setTimeout(()=>{
  const oik=t.up!=null||t.k.every(q=>G.m[q]===R[q]),mu=PL.murhaaja(t,R),hv=oik||t.vale?null:t.k.find(q=>!PL.pitaa(t,q,{...G.m,[t.u]:uhri()}));
  if(oik&&p===mu){const n=G.vi+G.vk,s=n?n<3?2:1:3,i=T.indexOf(t),KI=t.pv?[]:LUVUT.map((_,c)=>c).filter(c=>!lukuAuki(c));M.td[t.id]=Math.max(s,M.td[t.id]||0);cfg.m?AANI.musa('voitto'):AANI.soi('voitto',.8);if(t.pv){delete M.td[t.id];M.pv[t.pv]=[s,Math.round(G.s),G.vk,G.vi,0]}
-  const SU=seur(i),DL=!KOKO&&!t.pv&&!ennen(1);ask(`<div class="tulos" style="--c:${H[p].c}"><img src="${H[p].i}" alt=""><h2>${H[p].n} tunnustaa</h2><p class="say">”${t.tu}”</p><p>${t.tm}</p>${t.vs?`<p class="dim"><b>Valehtelija:</b> ${t.vs}</p>`:''}${KI.filter(lukuAuki).map(c=>`<p><b>Uusi luku aukesi: ${LUVUT[c].nimi}!</b></p>`).join('')}${tahdet(s)}<p class="dim">Aika ${aikaH(G.s)}, vinkkejä ${G.vk}, virheitä ${G.vi}</p></div>${DL?`<div class="kauppa"><p><b>Ratkaisit koko luvun ${LUVUT[0].nimi}!</b></p>${kauppaH()}</div>`:''}${t.pv?`<button class="b go" data-a="taulu">${sano("Tulostaulu")}</button><button class="b" data-a="kylaan">Tapaukset</button>`:''}<div class="rivi" ${t.pv?'hidden':''}><button class="b ${SU?'':'go'}" data-a="kylaan">Tapaukset</button>${SU?`<button class="b go" data-a="avaa:${SU.id}">Seuraava murha</button>`:''}</div>`);G=tyhja();delete M.v;talleta();ahto=null;return}
+  const SU=seur(i),DL=!KOKO&&!t.pv&&!ennen(1);ask(`<div class="tulos" style="--c:${H[p].c}">${kortti5(p)}<h2>${H[p].n} tunnustaa</h2><p class="say">”${t.tu}”</p><p>${t.tm}</p>${t.vs?`<p class="dim"><b>Valehtelija:</b> ${t.vs}</p>`:''}${KI.filter(lukuAuki).map(c=>`<p><b>Uusi luku aukesi: ${LUVUT[c].nimi}!</b></p>`).join('')}${tahdet(s)}<p class="dim">Aika ${aikaH(G.s)}, vinkkejä ${G.vk}, virheitä ${G.vi}</p></div>${DL?`<div class="kauppa"><p><b>Ratkaisit koko luvun ${LUVUT[0].nimi}!</b></p>${kauppaH()}</div>`:''}${t.pv?`<button class="b go" data-a="taulu">${sano("Tulostaulu")}</button><button class="b" data-a="kylaan">Tapaukset</button>`:''}<div class="rivi" ${t.pv?'hidden':''}><button class="b ${SU?'':'go'}" data-a="kylaan">Tapaukset</button>${SU?`<button class="b go" data-a="avaa:${SU.id}">Seuraava murha</button>`:''}</div>`);G=tyhja();delete M.v;talleta();ahto=null;return}
  G.vi++;AANI.soi('tappio',.7);AANI.soi('pollo',.45,3.2);talleta();
- ask(`<div class="tulos" style="--c:${H[p].c}"><img src="${H[p].i}" alt=""><h2>${oik?'Syytön!':'Todisteet eivät riitä'}</h2>${oik?`<p class="say">”${t.vv[p]}”</p>`:''}</div>${ahtoH(oik?`<p>${H[p].n} ei ollut ${H[t.u].g} kanssa samassa tilassa. Katso, kuka oli.</p>`:`<p>Kartta ei pidä. ${hv?`${H[hv].n} sanoi: ”${t.v[hv].t}” Se ei täsmää.`:t.vale?'Tasan yhden vihjeen pitää olla vale, ja muiden pitää täsmätä.':''}</p>`)}<button class="b go" data-a="tutki">Takaisin tutkimaan</button>`);if(!oik&&hv)val=hv;piirra()},2300)}
+ ask(`<div class="tulos" style="--c:${H[p].c}">${kortti5(p)}<h2>${oik?'Syytön!':'Todisteet eivät riitä'}</h2>${oik?`<p class="say">”${t.vv[p]}”</p>`:''}</div>${ahtoH(oik?`<p>${H[p].n} ei ollut ${H[t.u].g} kanssa samassa tilassa. Katso, kuka oli.</p>`:`<p>Kartta ei pidä. ${hv?`${H[hv].n} sanoi: ”${t.v[hv].t}” Se ei täsmää.`:t.vale?'Tasan yhden vihjeen pitää olla vale, ja muiden pitää täsmätä.':''}</p>`)}<button class="b go" data-a="tutki">Takaisin tutkimaan</button>`);if(!oik&&hv)val=hv;piirra()},2300)}
 
 /* ---------- Päivän murha ja tulostaulu ---------- */
 /* Tapaukset ovat tiedostossa paivat.json, numero 0 on maanantai 28.12.2026. M.pv[päivä]=[tähdet, sekunnit, vinkit, virheet, lähetetty] */
