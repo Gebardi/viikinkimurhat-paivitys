@@ -305,7 +305,7 @@ dialog h2,.tulos h2{color:#ffe2a4}
 @media(min-width:640px) and (min-aspect-ratio:1/1){
  #peli:not(.n7):not(.n8),#peli.n7,#peli.n8{--k:min(100vw - var(--pw) - 12px,100dvh - 68px)}
 }
-@media(prefers-reduced-motion:no-preference){
+@media screen{
  #kentta.lahenna #lauta{animation:lautaan .85s .45s cubic-bezier(.22,.7,.25,1) backwards}
  #kentta.lahenna:before,#kentta.lahenna:after{animation:kehykseen .85s .45s cubic-bezier(.22,.7,.25,1) backwards}
  @keyframes lautaan{from{transform:scale(.7)}to{transform:scale(1)}}
@@ -345,6 +345,18 @@ dialog .say{text-shadow:none}
 .tuli6{position:absolute;display:block;pointer-events:none;z-index:2;height:auto}
 #peli header{overflow:hidden}
 #merkit .ala{filter:drop-shadow(0 0 2px #ffba22)}
+dialog::backdrop{background:rgba(12,9,6,.49)}
+#dlg{background:linear-gradient(#55280980,#3e1a0996),url(pinnat.png) 66.667% 0/412% 420%;background-blend-mode:multiply;box-shadow:0 6px 22px #10090088,inset 0 0 14px #2c1203;border-color:#efbf76}
+#dlg .b,#dlg .b.go,#liike7{border-image:none;border:2px solid #63310e;border-radius:7px;background:linear-gradient(#ffdf9ccc,#e3a65cbb),url(pinnat.png) 66.667% 0/410% 415%;color:#301604;text-shadow:0 1px #fff3;box-shadow:inset 0 0 0 1px #ffedb3,inset 0 -3px 4px #7f3c1559,0 2px 4px #1e0e0699;filter:none;font-weight:800;outline:none}
+#dlg .b.go{background:linear-gradient(#fff0bcec,#f9bd62cc),url(pinnat.png) 66.667% 0/410% 410%;border-color:#f6cb70}
+#dlg .b:disabled{opacity:.65}
+#dlg .b:focus-visible,#liike7:focus-visible{outline:3px solid white;outline-offset:1px}
+#dlg .liike7{grid-template-columns:1fr auto;align-items:center;gap:6px}
+#liike7{font:700 16px system-ui;min-height:44px;padding:4px 8px;max-width:39vw;color-scheme:light}
+#dlg:has(#liike7) #dl{gap:9px}
+@media(orientation:portrait) and (max-width:699px){
+ #peli,#peli.n7,#peli.n8{--k:min(98vw,max(245px,100dvh - 265px))}
+}
 </style></head><body class="puuttuu eifontti">
 <div id="peli" inert><header><span class="valo5" aria-hidden="true"><i></i><i></i></span><h1 id="nm"></h1><span class="valo5" aria-hidden="true"><i></i><i></i></span><button class="n" data-a="kumoa" id="ku" aria-label="Kumoa"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M3 7h10a6 6 0 0 1 0 11H8"/></svg></button><button class="n" data-a="alusta" id="al" aria-label="Aloita alusta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 9A8.500 8.500 0 1 0 20.400 14.500M20 3v6.500h-6.500"/></svg></button><button class="n neuvo" data-a="vinkki" id="nv" aria-label="Kysy Ahdolta neuvoa"><img src="vanhin.webp" alt=""><i>?</i></button><button class="n" data-a="valikko" aria-label="Valikko"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 2h20M1 9h20M1 16h20" stroke="currentColor" stroke-width="3"/></svg></button></header>
 <div id="kentta"><div id="lauta"><svg id="pohja" aria-hidden="true"></svg><svg id="merkit" aria-hidden="true"></svg><div id="ruudut" role="group" aria-label="Kartta"></div></div></div>
@@ -2009,6 +2021,10 @@ const $=i=>document.getElementById(i);
 /* ---------- Tallennus: avaimet alkavat aina vm2- ---------- */
 const lue=(k,o)=>{try{return{...o,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return o}},kirjoita=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* td: {tapaus: tähdet}, p: {tapaus: kesken oleva peli} */
+const vahenna7=matchMedia('(prefers-reduced-motion: reduce)');
+let liike7=lue('vm2-liike',{}).tila||'auto';
+if(new URLSearchParams(location.search).get('liike')==='1'){liike7='on';kirjoita('vm2-liike',{tila:liike7})}
+const liikkuu7=()=>liike7==='on'||(liike7==='auto'&&!vahenna7.matches);
 let M=lue('vm2-tila',{td:{},p:{},pv:{}}),VP=lue('vm2-pelaaja',{}),cfg=lue('vm2-aani',{m:.5,f:.7});
 /* ---------- Demo vai koko peli ---------- */
 /* Sovellus on aina koko peli, selain demo: luku 1 ja päivän murha. Osoitteen ?tila=koko tai ?tila=demo jää laitteen muistiin (vm2-versio).
@@ -2127,7 +2143,7 @@ function kasvokuva5(p,x,y){
 }
 function lahenna5(){
  const k=$('kentta');k.classList.remove('lahenna');
- const aloita=()=>{if(!$('alku').hidden)return;void k.offsetWidth;k.classList.add('lahenna')};
+ const aloita=()=>{if(!$('alku').hidden||!liikkuu7())return;if($('dlg').open){$('dlg').addEventListener('close',aloita,{once:true});return}void k.offsetWidth;k.classList.add('lahenna')};
  if($('dlg').open)$('dlg').addEventListener('close',aloita,{once:true});else aloita()
 }
 function avaa(id){t=PVT?.id===id?PVT:T.find(x=>x.id===id);G={...tyhja(),...M.p[id]};R=PL.ratkaisut(t,1)[0];val=t.k.find(p=>G.m[p]==null)||t.k[0];tila='e';vihjeP=syy=null;ahto=osu=null;$('alku').hidden=true;$('peli').inert=false;hetki=Date.now();M.v=id;
@@ -2229,10 +2245,10 @@ const tulet6=(()=>{
  function aja(ms){
   id=0;if(document.hidden||$('peli').inert)return;
   if(ms-viime>38){viime=ms;lista.forEach(({g,hehku},i)=>maalaa(g,ms*.001+i*7.31,hehku))}
-  if(!pieni.matches)id=requestAnimationFrame(aja)
+  if(liikkuu7())id=requestAnimationFrame(aja)
  }
  function kaynnista(){cancelAnimationFrame(id);viime=-100;id=requestAnimationFrame(aja)}
- document.addEventListener('visibilitychange',kaynnista);
+ document.addEventListener('visibilitychange',kaynnista);window.addEventListener('pageshow',kaynnista);window.addEventListener('liike7',kaynnista);
  pieni.addEventListener?.('change',kaynnista);
  return ()=>{
   lista.forEach(({g})=>g.canvas.remove());lista=[];
@@ -2351,7 +2367,7 @@ const valikko=()=>ask(`<h2>${sano("Valikko")}</h2><button class="b go" data-a="t
 const napit=()=>{M.nn=1;ask(`<h2>Apu on ylärivissä</h2><div class="saa napit">${[['nv','Kysy Ahdolta','Jos jäät jumiin, Ahto kertoo, kuka selviää seuraavaksi. Neuvot vievät tähtiä.'],['ku','Edellinen','Peruu viimeisen siirron. Voit painaa monta kertaa.'],['al','Aloita alusta','Tyhjentää kartan, ja tapaus alkaa uudestaan. Peli varmistaa ensin.']].map(([i,o,x])=>`<div><span class="n ${i==='nv'?'neuvo':''}" aria-hidden="true">${$(i).innerHTML}</span><p><b>${o}.</b> ${x}</p></div>`).join('')}</div><button class="b go" data-a="tutki">Selvä</button>`)};
 /* Kesken jäänyt peli, johon listasta pääsee takaisin. Eilistä päivän murhaa ei voi jatkaa */
 const kesken=()=>!M.v||!M.p[M.v]?null:M.v==='pv-'+hki()?'Päivän murha':T.find((x,i)=>x.id===M.v&&aukiko(i))?.nimi;
-const saadot=()=>`<label for="v-m">${sano("Musiikki")}<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><label for="v-f">${sano("Äänet")}<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><button class="b" data-a="tekijat">Tekijät</button>`;
+const saadot=()=>`<label for="v-m">${sano("Musiikki")}<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><label for="v-f">${sano("Äänet")}<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><label class="liike7" for="liike7">Liekit ja lähennys<select id="liike7">${[['auto','Laite'],['on','Päällä'],['off','Pois']].map(([v,n])=>`<option value="${v}" ${liike7===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="b" data-a="tekijat">Tekijät</button>`;
 const tekijat=()=>ask(`<h2>Tekijät</h2><p>Viikinkimurhat, Suorni Games.</p><p class="pieni">Kuvat ja musiikki on tehty tekoälyllä.</p><p class="pieni">Fontit Alegreya Sans ja Grenze Gotisch: SIL Open Font License.</p><p class="pieni"><a href="https://suorni.fi/viikinkimurhat/?tietosuoja" target="_blank" rel="noopener">Tietosuojaseloste</a></p><button class="b go" data-a="tutki">${sano("Sulje")}</button>`);
 function tuomitse(p){ask(`<div class="tulos" style="--c:#8a6a45">${kortti5(p)}<h2>Käräjät hiljenevät…</h2></div>`);AANI.soi('jysa',1);AANI.hiljaa(2.3);kello();setTimeout(()=>{
  const oik=t.up!=null||t.k.every(q=>G.m[q]===R[q]),mu=PL.murhaaja(t,R),hv=oik||t.vale?null:t.k.find(q=>!PL.pitaa(t,q,{...G.m,[t.u]:uhri()}));
@@ -2472,6 +2488,7 @@ const TEE={
  paiva(){paiva()},taulu(){taulu()},katso(){taulu(1)},nimi(){nimiH()},nimea(){nimea()},unohda(){unohda()},siirto(){siirto()},tuoH(){tuoH()},tuo,korvaa,valilehti(k){TV=k;tauluH()},
  kopioi(){const k=$('koodi');k.select();const ok=()=>siirto('Koodi on kopioitu.'),v=()=>{$('koodi')?.select();document.execCommand('copy')?ok():siirto('Kopiointi ei onnistunut. Valitse koodi ja kopioi se itse.')};navigator.clipboard?.writeText?navigator.clipboard.writeText(k.value).then(ok,v):v()}};
 document.addEventListener('click',e=>{AANI.heraa();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,x]=b.dataset.a.split(':');if(t)kello();TEE[f]?.(x);if(t){talleta();piirra()}});
+document.addEventListener('change',e=>{if(e.target.id!=='liike7')return;liike7=e.target.value;kirjoita('vm2-liike',{tila:liike7});window.dispatchEvent(new Event('liike7'));if(t)lahenna5()});
 document.addEventListener('input',e=>{if(e.target.id==='v-m')cfg.m=+e.target.value;else if(e.target.id==='v-f')cfg.f=+e.target.value;else return;AANI.saada();kirjoita('vm2-aani',cfg)});
 /* Androidin takaisin-nappi: false = listasta sovellus jää taustalle */
 window.vmTakaisin=()=>{if(!$('logo').hidden)return true;if(LA.peru())return true;const d=$('dlg');if(d.open){const v=d.querySelector('.tulos [data-a=kylaan]')||d.querySelector('.tulos~div [data-a=kylaan],.tulos~[data-a=kylaan]');if(!d.querySelector('button'))return true;if(v){v.click();return true}kiinni();if(t)piirra();return true}if(t){TEE.kylaan();return true}return false};
