@@ -357,7 +357,10 @@ dialog::backdrop{background:rgba(12,9,6,.49)}
 @media(orientation:portrait) and (max-width:699px){
  #peli,#peli.n7,#peli.n8{--k:min(98vw,max(245px,100dvh - 265px))}
 }
-#lauta{background:#211507;outline:1px solid #41240e}</style></head><body class="puuttuu eifontti">
+#lauta{background:#211507;outline:1px solid #41240e}#peli header .valo5:after,#peli header .valo5 i{display:none}
+#peli header .valo5:before{content:"";position:absolute;inset:-4px 0 -2px;background:url(kehys3.png) 3.3% 93.6%/970% 431% no-repeat;clip-path:polygon(45% 0,74% 14%,87% 35%,83% 45%,92% 46%,83% 61%,72% 62%,69% 74%,58% 100%,42% 100%,31% 74%,27% 62%,15% 60%,9% 46%,16% 43%,14% 29%,31% 18%);filter:brightness(1.13)}
+#peli header .valo5{filter:drop-shadow(0 0 4px #f87c19ac)}
+</style></head><body class="puuttuu eifontti">
 <div id="peli" inert><header><span class="valo5" aria-hidden="true"><i></i><i></i></span><h1 id="nm"></h1><span class="valo5" aria-hidden="true"><i></i><i></i></span><button class="n" data-a="kumoa" id="ku" aria-label="Kumoa"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M3 7h10a6 6 0 0 1 0 11H8"/></svg></button><button class="n" data-a="alusta" id="al" aria-label="Aloita alusta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 9A8.500 8.500 0 1 0 20.400 14.500M20 3v6.500h-6.500"/></svg></button><button class="n neuvo" data-a="vinkki" id="nv" aria-label="Kysy Ahdolta neuvoa"><img src="vanhin.webp" alt=""><i>?</i></button><button class="n" data-a="valikko" aria-label="Valikko"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 2h20M1 9h20M1 16h20" stroke="currentColor" stroke-width="3"/></svg></button></header>
 <div id="kentta"><div id="lauta"><svg id="pohja" aria-hidden="true"></svg><svg id="merkit" aria-hidden="true"></svg><div id="ruudut" role="group" aria-label="Kartta"></div></div></div>
 <div id="paneli"><div id="ep" role="group" aria-label="Epäillyt"></div><div id="puhe" aria-live="polite"></div><div id="tyo"></div><div id="apu3"><button id="kumoa3" class="b" data-a="kumoa">Kumoa</button><button id="kysy3" class="b" data-a="vinkki">Kysy Ahdolta</button></div></div></div>
@@ -2259,18 +2262,20 @@ const tulet6=(()=>{
   g.clearRect(0,0,84,112);
   let halo=g.createRadialGradient(42,72,3,42,72,43);
   halo.addColorStop(0,'rgba(255,155,25,.72)');halo.addColorStop(.52,'rgba(255,95,4,.29)');halo.addColorStop(1,'rgba(255,86,0,0)');
-  g.fillStyle=halo;g.fillRect(0,0,84,112);
-  function kieli(x,w,h,tuuli,c){
-   g.beginPath();g.moveTo(x-w,89);
-   g.bezierCurveTo(x-w*1.6,76,x+tuuli*.8-w,90-h*.62,x+tuuli,90-h);
-   g.bezierCurveTo(x+tuuli+4,90-h*.64,x+w*1.5,72,x+w,89);
-   g.quadraticCurveTo(x,99,x-w,89);g.fillStyle=c;g.fill()
+
+  // Läpinäkyvä, liikkuva valo jättää alkuperäisen tulen yksityiskohdat näkyviin.
+  g.clearRect(0,0,84,112);
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<9;i++){
+   const k=(t*(.86+.06*(i%3))+i*.381)%1;
+   const x=42+sin(i*17)*13*(1-k)+k*v*6,y=82-62*k;
+   const r=6+10*(1-k),valo=g.createRadialGradient(x,y,0,x,y,r);
+   valo.addColorStop(0,'rgba(255,176,44,.53)');valo.addColorStop(1,'rgba(255,79,0,0)');
+   g.globalAlpha=(hehku?.44:.68)*Math.sin(Math.PI*k);
+   g.fillStyle=valo;g.fillRect(x-r,y-r,2*r,2*r)
   }
-  kieli(42,18,64+9*sin(t*12),11*v,'#fa5706');
-  kieli(30,8,45+12*sin(t*8),8*sin(t*9),'#ff9912');
-  kieli(53,8,47+11*sin(t*15),9*sin(t*7),'#ff9510');
-  kieli(42,13,51+8*sin(t*14),8*v,'#ffcb27');
-  kieli(42,8,32+8*sin(t*11),5*sin(15*t),'#fff9b6');
+  g.globalCompositeOperation='source-over';
+  g.globalAlpha=.16+.06*v;g.fillStyle=halo;g.fillRect(0,0,84,112);
   for(let i=0;i<4;i++){let f=(t*1.25+i*.27)%1;g.globalAlpha=1-f;g.fillStyle='#ffdf61';g.fillRect(42+sin(i*4+t*3)*24,73-71*f,2.5,4)}
   g.globalAlpha=1
  }
@@ -2284,7 +2289,7 @@ const tulet6=(()=>{
  pieni.addEventListener?.('change',kaynnista);
  return ()=>{
   lista.forEach(({g})=>g.canvas.remove());lista=[];
-  document.querySelectorAll('header .valo5').forEach(e=>lisaa(e,'width:36px;height:47px;bottom:2px;left:50%;transform:translateX(-50%)',false));
+  document.querySelectorAll('header .valo5').forEach(e=>lisaa(e,'width:33px;height:38px;bottom:11px;left:50%;transform:translateX(-50%);mix-blend-mode:screen',false));
   const b=$('lauta');
   for(const x of [-10.2,110.2])for(const y of [-7.3,98.4])lisaa(b,'left:'+x+'%;top:'+y+'%;width:18%;transform:translate(-50%,-83%);mix-blend-mode:screen',true);
   for(const [a,k] of Object.entries(t.e))if(k==='nuotio'){
@@ -2315,12 +2320,16 @@ function pohja(){tulet6();hirret=rakennaHirret(t.n);const rannat=rannat8(t);cons
 const nappula=(p,a,o={})=>{const x=sar(a)*100+50,y=rivi(a)*100+56;if(o.u&&LA.on('esineet4.png'))return `<g class="${o.uusi?'hk':''}"><title>${H[p].n}</title><circle cx="${x}" cy="${y+2}" r="36" fill="#190c07ba"/>${esineKuva(15,x-41,y-46,82)}</g>`;return`<g class="${o.uusi?'hk':''}"><circle cx="${x}" cy="${y+3}" r="38" fill="#000a"/><clipPath id="c-${p}"><circle cx="${x}" cy="${y}" r="35"/></clipPath><circle cx="${x}" cy="${y}" r="35" fill="#2b1a10"/><text x="${x}" y="${y+14}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="42" fill="${H[p].c||'#e9e4d8'}">${H[p].n[0]}</text>${kasvokuva5(p,x,y)}<circle cx="${x}" cy="${y}" r="36" fill="none" stroke="${o.v?'#ff5a3c':o.u?'#e9e4d8':H[p].c}" stroke-width="${o.v?7:5}" ${o.u?'stroke-dasharray="9 7"':''}/></g>`};
 /* Ahdon nappi alkaa sykkiä, kun harjoitus neuvoo painamaan sitä tai pelaaja on ollut 40 s paikallaan */
 let kutsuT=0;function kutsu(){clearTimeout(kutsuT);const e=$('nv');e.classList.toggle('kutsu',kysy());if(!ohje()&&!valmis()&&!ahto)kutsuT=setTimeout(()=>e.classList.add('kutsu'),40000)}
+function varaus9(x,y,pieni){
+ const puu=kulma=>`<g transform="rotate(${kulma})"><rect x="-32" y="-6" width="64" height="13" rx="2" fill="#180d07" stroke="#120904" stroke-width="2"/><svg x="-31" y="-5" width="62" height="10" viewBox="0 0 300 100" preserveAspectRatio="none" overflow="hidden"><image href="hirret6.png" width="300" height="300" preserveAspectRatio="none"/></svg><path d="M-30 -5H30" stroke="#f8d18c" stroke-width="1.5"/></g>`;
+ return `<g aria-hidden="true" pointer-events="none" transform="translate(${x+(pieni?24:50)} ${y+(pieni?22:54)}) scale(${pieni?.45:1})">${puu(45)}${puu(-45)}<circle r="6.4" fill="#362316" stroke="#120904" stroke-width="2"/><circle r="4.3" fill="#b39766"/><circle cx="-1" cy="-1.6" r="2" fill="#ffefbd"/></g>`
+}
 function piirra(){if(!t)return;const n=t.n,ri=risti(),u=uhri(),va=valmis(),onU=u!=null&&!este(u),vr=new Set,vs=new Set;if(va&&!jannitti&&!ohje()&&taynna()){jannitti=true;AANI.musa('jannite')}let s='';if(t.up!=null){vr.add(rivi(t.up));vs.add(sar(t.up))}
  for(const p of t.k)if(G.m[p]!=null){vr.add(rivi(G.m[p]));vs.add(sar(G.m[p]))}
  const kuka=Object.fromEntries(t.k.filter(p=>G.m[p]!=null).map(p=>[G.m[p],p]));
  for(let a=0;a<n*n;a++){if(kuka[a]||(onU&&a===u))continue;const x=sar(a)*100,y=rivi(a)*100;
   if(este(a)){if(vr.has(rivi(a))||vs.has(sar(a)))s+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#05090a" opacity=".3"/>`;continue}
-  if(vr.has(rivi(a))||vs.has(sar(a)))s+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#05090a" opacity="${t.hn[t.h[rivi(a)][sar(a)]][1]==='hiekka'?.52:.74}"/><rect x="${x}" y="${y}" width="100" height="100" fill="url(#viiva)"/>`;
+  if(vr.has(rivi(a))||vs.has(sar(a)))s+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#05090a" opacity="${t.hn[t.h[rivi(a)][sar(a)]][1]==='hiekka'?.52:.74}"/><rect x="${x}" y="${y}" width="100" height="100" fill="url(#viiva)" opacity=".49"/>${varaus9(x,y,G.x[a]||nakyvat(a).length)}`;
   if(G.x[a])s+=`<path d="M${x+34} ${y+40}l32 32m0-32l-32 32" stroke="#160d07" stroke-width="13" stroke-linecap="round"/><path d="M${x+34} ${y+40}l32 32m0-32l-32 32" stroke="#f3e3c4" stroke-width="6" stroke-linecap="round"/>`;
   else nakyvat(a).forEach((p,i,E)=>{const yk=E.length<2,X=yk?x+50:x+20+i%3*30,Y=yk?y+56:y+(i>2?80:50);s+=`<g transform="translate(${X} ${Y})"><circle cy="1" r="15" fill="#1e0e05"/><circle r="13.7" fill="#955e2d" stroke="#f7d190" stroke-width="1.2"/><circle r="12" fill="${H[p].c}" stroke="#44230f" stroke-width="1.5"/><path d="M-9 -6Q0 -15 9 -6" fill="none" stroke="#fff9" stroke-width="1.2"/></g><text x="${X}" y="${Y+7}" text-anchor="middle" font-size="20" font-weight="900" fill="#160d07" font-family="Georgia,serif">${H[p].n[0]}</text>`})}
  s+=hirret;
@@ -2330,7 +2339,7 @@ function piirra(){if(!t)return;const n=t.n,ri=risti(),u=uhri(),va=valmis(),onU=u
  for(const p of t.k)if(G.m[p]!=null)s+=nappula(p,G.m[p],{v:ri.has(p),uusi:uusi===p});if(onU)s+=nappula(t.u,u,{u:1,uusi:uusi!=null&&t.up==null});
  if(!va)syy=null;else if(tila==='x')tila='e';const os=osu??(syy?G.m[syy]:ohje()&&G.o>1&&!kysy()&&G.m[val]==null?R[val]:null);if(os!=null)s+=`<rect class="osu" x="${sar(os)*100+7}" y="${rivi(os)*100+7}" width="86" height="86" rx="10" fill="none" stroke="#ffd36a" stroke-width="8"/>`;
  $('merkit').innerHTML=s;$('merkit').style.setProperty('--v',t.n*1.3);$('paneli').classList.toggle('vk',!!vihjeP&&!!ahto);$('paneli').classList.toggle('vl',!!ahto&&!vihjeP&&/"selva"/.test(ahto));uusi=null;
- [...$('ruudut').children].forEach((b,a)=>b.setAttribute('aria-label',`Rivi ${rivi(a)+1}, sarake ${sar(a)+1}, ${t.hn[PL.hu(t,a)][0]}${t.e[a]?', '+t.e[a]:''}${t.p?.[a]?', '+PA[t.p[a]]:''}${t.j?Object.keys(t.j).filter(k=>t.j[k].includes(a)).map(k=>', '+JA[k]+(PL.paat(t,k).includes(a)?', pää':'')).join(''):''}${kuka[a]?', '+H[kuka[a]].n:''}${onU&&a===u?', uhri '+H[t.u].n:''}${G.x[a]?', rasti':''}`));
+ [...$('ruudut').children].forEach((b,a)=>b.setAttribute('aria-label',`Rivi ${rivi(a)+1}, sarake ${sar(a)+1}, ${t.hn[PL.hu(t,a)][0]}${t.e[a]?', '+t.e[a]:''}${t.p?.[a]?', '+PA[t.p[a]]:''}${t.j?Object.keys(t.j).filter(k=>t.j[k].includes(a)).map(k=>', '+JA[k]+(PL.paat(t,k).includes(a)?', pää':'')).join(''):''}${kuka[a]?', '+H[kuka[a]].n:''}${onU&&a===u?', uhri '+H[t.u].n:''}${!kuka[a]&&!(onU&&a===u)&&!este(a)&&(vr.has(rivi(a))||vs.has(sar(a)))?', varattu':''}${G.x[a]?', rasti':''}`));
  $('nm').textContent=t.nimi;$('nm').classList.toggle('pitka',t.nimi.length>14);$('kumoa3').disabled=$('ku').disabled=!G.hi.length;$('kumoa3').textContent=sano('Kumoa');$('kysy3').textContent=kieli==='en'?'Ask Ahto':'Kysy Ahdolta';$('al').disabled=!G.hi.length&&!Object.keys(G.m).length&&!Object.keys(G.x).length&&!Object.keys(G.e).length&&G.l==null;
  $('ep').innerHTML=t.k.map(p=>`<button data-a="val:${p}" style="--c:${H[p].c}" class="${G.m[p]!=null?'pa':''}" aria-pressed="${va&&G.m[val]!=null?syy===p:val===p}">${kortti5(p)}<b>${H[p].n}</b>${G.l===p?'<i class="vale">Vale</i>':''}<p>”${t.v[p].t}”</p></button>`).join('');
  $('puhe').innerHTML=opas?ahtoH(opas):val?`<p class="say oma"><b>${H[val].n}, ${H[val].a}:</b> ”${t.v[val].t}”</p>`:'';
