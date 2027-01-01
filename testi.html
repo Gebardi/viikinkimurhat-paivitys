@@ -360,6 +360,21 @@ dialog::backdrop{background:rgba(12,9,6,.49)}
 #lauta{background:#211507;outline:1px solid #41240e}#peli header .valo5:after,#peli header .valo5 i{display:none}
 #peli header .valo5:before{content:"";position:absolute;inset:-4px 0 -2px;background:url(kehys3.png) 3.3% 93.6%/970% 431% no-repeat;clip-path:polygon(45% 0,74% 14%,87% 35%,83% 45%,92% 46%,83% 61%,72% 62%,69% 74%,58% 100%,42% 100%,31% 74%,27% 62%,15% 60%,9% 46%,16% 43%,14% 29%,31% 18%);filter:brightness(1.13)}
 #peli header .valo5{filter:drop-shadow(0 0 4px #f87c19ac)}
+/* Mattapintainen tammi ja messinki */
+#peli #paneli{background:linear-gradient(#35251be0,#281c15ed),url(pinnat.png) 66.667% 0/410% 415%;border-top:1px solid #97714c}
+#peli #ep button img{filter:saturate(.79);border:2px solid #a87f57;box-shadow:0 1px 3px #100a07}
+#peli #ep button[aria-pressed=true] img{outline:2px solid #dcac62;border-color:#fff1be;box-shadow:0 0 0 4px #56391f;filter:none}
+#peli #ep button b{background:#40291c;border:1px solid #9a714c;border-radius:4px;box-shadow:0 1px 2px #160e09;text-shadow:none;color:#f6e5c4}
+#peli #ep button[aria-pressed=true] b{background:#edca8d;color:#302015;outline:none}
+#peli .say{box-shadow:none;line-height:1.32;text-shadow:none;background-blend-mode:soft-light;background-color:#eed6ac;color:#302219}
+#peli header,#peli #lauta,#alku .tap img{filter:saturate(.83)}
+#peli #tyo .b[aria-pressed=true]{filter:none;outline:2px solid #ffe2a1;outline-offset:-3px}
+#dlg .b,#alku .b,#peli .b{box-shadow:inset 0 0 0 1px #e4ba794d,0 1px 2px #1e130c66;text-shadow:none}
+#dlg .b:not(.go){background:linear-gradient(#efd6abed,#deb883e8),url(pinnat.png) 66.667% 0/410% 415%}
+.omat10{font:600 16px/1.35 "Alegreya Sans",sans-serif;color:#fff0d3;overflow-wrap:anywhere}
+.omat10 summary{cursor:pointer;padding:9px 0}
+.omat10 input{display:block;width:100%;min-height:40px;font-size:16px}
+.omat10 output{display:block}
 </style></head><body class="puuttuu eifontti">
 <div id="peli" inert><header><span class="valo5" aria-hidden="true"><i></i><i></i></span><h1 id="nm"></h1><span class="valo5" aria-hidden="true"><i></i><i></i></span><button class="n" data-a="kumoa" id="ku" aria-label="Kumoa"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M3 7h10a6 6 0 0 1 0 11H8"/></svg></button><button class="n" data-a="alusta" id="al" aria-label="Aloita alusta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 9A8.500 8.500 0 1 0 20.400 14.500M20 3v6.500h-6.500"/></svg></button><button class="n neuvo" data-a="vinkki" id="nv" aria-label="Kysy Ahdolta neuvoa"><img src="vanhin.webp" alt=""><i>?</i></button><button class="n" data-a="valikko" aria-label="Valikko"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 2h20M1 9h20M1 16h20" stroke="currentColor" stroke-width="3"/></svg></button></header>
 <div id="kentta"><div id="lauta"><svg id="pohja" aria-hidden="true"></svg><svg id="merkit" aria-hidden="true"></svg><div id="ruudut" role="group" aria-label="Kartta"></div></div></div>
@@ -2090,6 +2105,17 @@ const LA=(()=>{const S={},J=[],K=[],NAPIT=['ranta8.png','hirret6.png','hahmot5_1
 /* ---------- Äänet ---------- */
 /* iPhone sallii äänen vasta napautuksesta. Siksi kaikki soi samasta AudioContextista, joka avataan ensimmäisellä
  napautuksella (ei <audio>-elementtejä), ja tiedostot haetaan valmiiksi jo sivun auetessa. */
+const tr10=(a,b)=>kieli==='en'?b:a;
+const tracks10={}, db10=new Promise((resolve,reject)=>{
+ const r=indexedDB.open('viikinkimurhat-testi-music',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('tracks');
+ r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result)
+}).catch(()=>null);
+const slot10=k=>k==='kyla'?'kyla':'tutkinta';
+const ready10=db10.then(db=>db&&Promise.all(['kyla','tutkinta'].map(k=>new Promise(resolve=>{
+ const r=db.transaction('tracks').objectStore('tracks').get(k);
+ r.onsuccess=()=>{tracks10[k]=r.result;resolve()};r.onerror=()=>resolve()
+})))).catch(()=>{});
 const AANI=(()=>{let ac,mg,fx,bank,fb,soiko=false,halu='kyla',nyt=null,tk='ulko',tn=null,po=0;const haku={},hae=f=>haku[f]??=fetch(f).then(r=>{/* iPhone-sovelluksessa äänitiedoston tila on 0 */if(!r.ok&&!(APPI&&!r.status))throw f;return r.arrayBuffer()}).catch(()=>{delete haku[f]});
  LA.alku();hae('suorni.mp3').then(()=>LA.ydin).then(()=>{hae('iskut.mp3');hae('m_kyla.mp3');hae('t_ulko.mp3')});
  const PK={napsu:[0.1,0.32],naula:[0.57,0.74],hiili:[1.46,0.2],kivi:[1.81,0.45],ovi:[2.41,2.3],syy:[4.86,1.9],jysa:[6.91,4.4],oivallus:[11.46,4.1],voitto:[15.71,6.6],tappio:[22.46,5.5],pollo:[28.11,4.4]};
@@ -2100,9 +2126,16 @@ const AANI=(()=>{let ac,mg,fx,bank,fb,soiko=false,halu='kyla',nyt=null,tk='ulko'
   pois=(x,e)=>{if(!x)return;x.n.onended=null;x.g.gain.setTargetAtTime(0,ac.currentTime,e/3);x.n.stop(ac.currentTime+e*2)};
  /* Musiikki vaihtuu häivyttäen. Muistissa on purettuna vain soiva kappale */
  let palaa='kyla';
- const musa=k=>{halu=k;if(SI[k])palaa=k;if(k[0]==='t'){hae('m_jannite.mp3');hae('m_voitto.mp3')}if(!ac||!soiko||nyt?.k===k)return;get('m_'+k+'.mp3',b=>{if(halu!==k||nyt?.k===k)return;const kerran=!SI[k];pois(nyt,k==='voitto'?.3:1.6);nyt={k,...lahde(b,SI[k],1,kerran?.1:2)};nyt.g.connect(mg);if(kerran){const me=nyt;me.n.onended=()=>{if(nyt===me){nyt=null;musa(palaa)}}}})},
+ let seq10=0;const musa=k=>{halu=k;if(SI[k])palaa=k;if(k[0]==='t'){hae('m_jannite.mp3');hae('m_voitto.mp3')}if(!ac||!soiko||nyt?.k===k)return;
+ const id=++seq10,play=(b,custom=false)=>{if(halu!==k||id!==seq10||nyt?.k===k)return;const kerran=!SI[k];pois(nyt,k==='voitto'?.3:1.6);nyt={k,...lahde(b,custom?0:SI[k],custom?.52:1,kerran?.1:2)};if(custom)nyt.n.loop=true;nyt.g.connect(mg);if(kerran){const me=nyt;me.n.onended=()=>{if(nyt===me){nyt=null;musa(palaa)}}}};
+ ready10.then(async()=>{if(id!==seq10)return;
+ const file=SI[k]&&tracks10[slot10(k)];
+ if(file)try{const bytes=await file.arrayBuffer();if(id!==seq10)return;const b=await ac.decodeAudioData(bytes);play(b,true);return}catch{}
+ if(id===seq10)get('m_'+k+'.mp3',play)
+ })},
   tausta=k=>{tk=k;if(!ac||tn?.k===k)return;get('t_'+k+'.mp3',b=>{if(tk!==k||tn?.k===k)return;pois(tn,1.5);tn={k,...lahde(b,30,TA[k],2)};tn.g.connect(fx)})};
  return{
+  refresh10(k){if(SI[halu]&&slot10(halu)===k){pois(nyt,.6);nyt=null;musa(halu)}},
   init(){if(ac){ac.resume?.();return}const X=window.AudioContext||window.webkitAudioContext;if(!X)return;ac=new X();ac.resume?.();mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);fx=ac.createGain();fx.gain.value=cfg.f;fx.connect(ac.destination);
    get('iskut.mp3',b=>bank=b);tausta(tk);
    /* pöllö huhuilee kaukana, ulkona useammin kuin tuvassa */
@@ -2409,7 +2442,25 @@ const valikko=()=>ask(`<h2>${sano("Valikko")}</h2><button class="b go" data-a="t
 const napit=()=>{M.nn=1;ask(`<h2>Apu on ylärivissä</h2><div class="saa napit">${[['nv','Kysy Ahdolta','Jos jäät jumiin, Ahto kertoo, kuka selviää seuraavaksi. Neuvot vievät tähtiä.'],['ku','Edellinen','Peruu viimeisen siirron. Voit painaa monta kertaa.'],['al','Aloita alusta','Tyhjentää kartan, ja tapaus alkaa uudestaan. Peli varmistaa ensin.']].map(([i,o,x])=>`<div><span class="n ${i==='nv'?'neuvo':''}" aria-hidden="true">${$(i).innerHTML}</span><p><b>${o}.</b> ${x}</p></div>`).join('')}</div><button class="b go" data-a="tutki">Selvä</button>`)};
 /* Kesken jäänyt peli, johon listasta pääsee takaisin. Eilistä päivän murhaa ei voi jatkaa */
 const kesken=()=>!M.v||!M.p[M.v]?null:M.v==='pv-'+hki()?'Päivän murha':T.find((x,i)=>x.id===M.v&&aukiko(i))?.nimi;
-const saadot=()=>`<label for="v-m">${sano("Musiikki")}<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><label for="v-f">${sano("Äänet")}<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><label class="liike7" for="liike7">Liekit ja lähennys<select id="liike7">${[['auto','Laite'],['on','Päällä'],['off','Pois']].map(([v,n])=>`<option value="${v}" ${liike7===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="b" data-a="tekijat">Tekijät</button>`;
+document.addEventListener('change',async e=>{
+ const el=e.target,k=el.dataset.track10;if(!k)return;
+ const out=el.closest('details').querySelector('output');
+ const f=el.files?.[0];if(!f)return;
+ await ready10;
+ try{
+ const db=await db10;if(!db)throw Error();
+ await new Promise((ok,no)=>{const tx=db.transaction('tracks','readwrite');tx.oncomplete=ok;tx.onabort=no;tx.objectStore('tracks').put(f,k)});
+ el.previousElementSibling.textContent="✓";tracks10[k]=f;AANI.refresh10(k);out.textContent=tr10('Tallennettu laitteelle','Saved on device')
+ }catch{out.textContent=tr10('Tallennus epäonnistui','Save failed')}
+});
+document.addEventListener('click',async e=>{
+ if(e.target.id!=='reset10')return;
+ const d=e.target.closest('details'),db=await db10;if(!db)return;
+ const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').clear();
+ tx.oncomplete=()=>{for(const k of ['kyla','tutkinta']){delete tracks10[k];AANI.refresh10(k)}
+ d.querySelectorAll('input').forEach(i=>{i.value='';i.previousElementSibling.textContent=''});d.querySelector('output').textContent=tr10('Alkuperäinen musiikki','Original music')}
+});
+const saadot=()=>`<label for="v-m">${sano("Musiikki")}<input type="range" id="v-m" min="0" max="1" step=".05" value="${cfg.m}"></label><details class="omat10"><summary>${tr10("Omat kappaleet","My tracks")}</summary>${tr10("Kylä","Village")} · Viking2.mp3 <span>${tracks10.kyla?"✓":""}</span><input aria-label="Viking2.mp3" type="file" accept=".mp3,audio/mpeg" data-track10="kyla">${tr10("Tutkinta","Investigation")} · Viking.mp3 <span>${tracks10.tutkinta?"✓":""}</span><input aria-label="Viking.mp3" type="file" accept=".mp3,audio/mpeg" data-track10="tutkinta"><output></output><button type="button" class="b" id="reset10">${tr10("Palauta pelin musiikki","Restore game music")}</button></details><label for="v-f">${sano("Äänet")}<input type="range" id="v-f" min="0" max="1" step=".05" value="${cfg.f}"></label><label class="liike7" for="liike7">Liekit ja lähennys<select id="liike7">${[['auto','Laite'],['on','Päällä'],['off','Pois']].map(([v,n])=>`<option value="${v}" ${liike7===v?'selected':''}>${n}</option>`).join('')}</select></label><button class="b" data-a="tekijat">Tekijät</button>`;
 const tekijat=()=>ask(`<h2>Tekijät</h2><p>Viikinkimurhat, Suorni Games.</p><p class="pieni">Kuvat ja musiikki on tehty tekoälyllä.</p><p class="pieni">Fontit Alegreya Sans ja Grenze Gotisch: SIL Open Font License.</p><p class="pieni"><a href="https://suorni.fi/viikinkimurhat/?tietosuoja" target="_blank" rel="noopener">Tietosuojaseloste</a></p><button class="b go" data-a="tutki">${sano("Sulje")}</button>`);
 function tuomitse(p){ask(`<div class="tulos" style="--c:#8a6a45">${kortti5(p)}<h2>Käräjät hiljenevät…</h2></div>`);AANI.soi('jysa',1);AANI.hiljaa(2.3);kello();setTimeout(()=>{
  const oik=t.up!=null||t.k.every(q=>G.m[q]===R[q]),mu=PL.murhaaja(t,R),hv=oik||t.vale?null:t.k.find(q=>!PL.pitaa(t,q,{...G.m,[t.u]:uhri()}));
